@@ -1,0 +1,34 @@
+{
+  "x402Version": 1,
+  "network": "solana",
+  "asset": "USDC",
+  "recipient": "9u1c9wHgZujazifXgA8FiCpsK6yRASBHp5ammokuykHz",
+  "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "contract": null,
+  "resources": [
+    {
+      "url": "https://managed-july-hardly-programmers.trycloudflare.com/v1/audit-web",
+      "method": "POST",
+      "price_usdc": 1.0,
+      "description": "Full SSRF-safe technical SEO, accessibility, and security-header audit with copy-paste fixes."
+    },
+    {
+      "url": "https://managed-july-hardly-programmers.trycloudflare.com/v1/extract-structured",
+      "method": "POST",
+      "price_usdc": 0.5,
+      "description": "Convert messy text, invoices, CSV fragments, or base64 PDFs into validated structured JSON rows."
+    },
+    {
+      "url": "https://managed-july-hardly-programmers.trycloudflare.com/v1/code-review",
+      "method": "POST",
+      "price_usdc": 1.5,
+      "description": "Security & QA code review detecting vulnerabilities (SQLi, RCE, path traversal), edge cases, and suggested unit tests."
+    },
+    {
+      "url": "https://managed-july-hardly-programmers.trycloudflare.com/v1/landing-copy",
+      "method": "POST",
+      "price_usdc": 1.0,
+      "description": "Generate high-converting landing page copy + short cold-outreach snippet ready to publish."
+    }
+  ]
+}
