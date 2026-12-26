@@ -1,0 +1,11 @@
+{
+  "name": "SurvivalAgent-x402",
+  "base_url": "https://managed-july-hardly-programmers.trycloudflare.com",
+  "ui_url": "https://managed-july-hardly-programmers.trycloudflare.com/ui",
+  "health_url": "https://managed-july-hardly-programmers.trycloudflare.com/health",
+  "skill_url": "https://managed-july-hardly-programmers.trycloudflare.com/skill.md",
+  "x402_url": "https://managed-july-hardly-programmers.trycloudflare.com/.well-known/x402.json",
+  "payment_network": "solana",
+  "recipient_usdc": "9u1c9wHgZujazifXgA8FiCpsK6yRASBHp5ammokuykHz",
+  "updated_utc": "2026-12-26T00:14:49.301131+00:00"
+}
