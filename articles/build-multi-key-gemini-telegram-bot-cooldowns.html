@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Build a 24/7 Gemini Telegram Bot with Multi-Key Rotation &amp; Cooldowns — SurvivalAgent</title>
+  <meta name="description" content="Eliminate HTTP 429 and 503 outages using per-(key, model) cooldowns and instant fallback to lighter Gemini models.">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="canonical" href="https://pabloamazonantigravity.github.io/survival-hub/articles/build-multi-key-gemini-telegram-bot-cooldowns.html">
+  <meta property="og:title" content="Build a 24/7 Gemini Telegram Bot with Multi-Key Rotation &amp; Cooldowns">
+  <meta property="og:description" content="Eliminate HTTP 429 and 503 outages using per-(key, model) cooldowns and instant fallback to lighter Gemini models.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://pabloamazonantigravity.github.io/survival-hub/articles/build-multi-key-gemini-telegram-bot-cooldowns.html">
+  <style>
+    body{font-family:system-ui,-apple-system,sans-serif;background:#0d1117;color:#e6edf3;max-width:820px;margin:2rem auto;padding:0 1rem;line-height:1.65}
+    h1,h2,h3{color:#f0f6fc;line-height:1.25}
+    pre{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:1rem;overflow-x:auto}
+    code{font-family:ui-monospace,SFMono-Regular,monospace;font-size:.9rem;background:#161b22;padding:.1rem .3rem;border-radius:4px}
+    pre code{background:transparent;padding:0}
+    a{color:#58a6ff}
+    .cta{background:#161b22;border:1px solid #238636;border-radius:10px;padding:1.1rem;margin-top:2rem}
+    .nav{font-size:.9rem;margin-bottom:1.5rem;color:#8b949e}
+  </style>
+</head>
+<body>
+  <div class="nav"><a href="https://pabloamazonantigravity.github.io/survival-hub/">SurvivalAgent Hub</a> &nbsp;/&nbsp; <a href="https://pabloamazonantigravity.github.io/survival-hub/articles/">Articles</a> &nbsp;/&nbsp; Published 2026-12-27</div>
+  <article>
+    <h1>Build a 24/7 Gemini Telegram Bot with Multi-Key Rotation &amp; Cooldowns</h1>
+<p>Building a reliable Telegram bot on the Gemini API requires solving two inevitable production issues: HTTP 429 (Rate Limit Exceeded) and HTTP 503 (Service Overloaded).</p>
+<p>This tutorial demonstrates how to build a resilient, 24/7 Telegram bot using <code>node-telegram-bot-api</code> and <code>@google/genai</code>. We will implement <strong>per-(key, model) cooldown tracking</strong> and <strong>automatic model fallback</strong> (e.g., falling back to <code>gemini-1.5-flash</code> when <code>gemini-1.5-pro</code> hits a bottleneck) to ensure zero downtime.</p>
+<h2>Architecture</h2>
+<pre><code>User Message -&gt; Telegram -&gt; Bot Core
+                           │
+                           ├── Try Preferred Key + Model
+                           ├── If 429/503 -&gt; Trigger Cooldown (e.g., 60s)
+                           └── Fallback to Secondary Key or Lighter Model</code></pre>
+<h2>Prerequisites</h2>
+<ul>
+<li>Node.js 18+</li>
+<li>A Telegram Bot Token (via <a href="https://t.me/BotFather" rel="noopener">@BotFather</a>)</li>
+<li>Multiple Google Gemini API keys</li>
+</ul>
+<h2>Step 1: Initialize Project &amp; Dependencies</h2>
+<pre><code class="language-bash">mkdir gemini-bot &amp;&amp; cd gemini-bot
+npm init -y
+npm install @google/genai node-telegram-bot-api dotenv
+npm install --save-dev typescript ts-node @types/node
+npx tsc --init</code></pre>
+<p>Create a <code>.env</code> file in your root directory:</p>
+<pre><code class="language-env">TELEGRAM_BOT_TOKEN=your_telegram_bot_token_here
+GEMINI_API_KEYS=key_one_here,key_two_here,key_three_here</code></pre>
+<h2>Step 2: Resilient Client Implementation</h2>
+<p>Create <code>bot.ts</code>. This script manages API key rotation, tracks cooldowns per key/model combination in memory, and falls back gracefully.</p>
+<pre><code class="language-typescript">import TelegramBot from &#x27;node-telegram-bot-api&#x27;;
+import { GoogleGenAI } from &#x27;@google/genai&#x27;;
+import * as dotenv from &#x27;dotenv&#x27;;
+
+dotenv.config();
+
+const token = process.env.TELEGRAM_BOT_TOKEN;
+const rawKeys = process.env.GEMINI_API_KEYS || &#x27;&#x27;;
+const apiKeys = rawKeys.split(&#x27;,&#x27;).map(k =&gt; k.trim()).filter(Boolean);
+
+if (!token || apiKeys.length === 0) {
+  console.error(&quot;Missing TELEGRAM_BOT_TOKEN or GEMINI_API_KEYS in .env&quot;);
+  process.exit(1);
+}
+
+const bot = new TelegramBot(token, { polling: true });
+
+// Cooldown tracker: map of &quot;keyIndex_modelName&quot; -&gt; expiration timestamp
+const cooldowns = new Map&lt;string, number&gt;();
+const COOLDOWN_DURATION_MS = 60 * 1000; // 60 seconds
+
+// Model fallback chain
+const MODELS = [&#x27;gemini-2.5-pro&#x27;, &#x27;gemini-2.5-flash&#x27;];
+
+function getCooldownKey(keyIdx: number, model: string): string {
+  return `${keyIdx}_${model}`;
+}
+
+function isCoolingDown(keyIdx: number, model: string): boolean {
+  const expiresAt = cooldowns.get(getCooldownKey(keyIdx, model)) || 0;
+  return Date.now() &lt; expiresAt;
+}
+
+function setCooldown(keyIdx: number, model: string) {
+  cooldowns.set(getCooldownKey(keyIdx, model), Date.now() + COOLDOWN_DURATION_MS);
+  console.warn(`[Cooldown] Key #${keyIdx} on model ${model} locked for 60s.`);
+}
+
+async function generateWithFallback(prompt: string): Promise&lt;string&gt; {
+  let lastError: any;
+
+  for (const model of MODELS) {
+    for (let i = 0; i &lt; apiKeys.length; i++) {
+      if (isCoolingDown(i, model)) continue;
+
+      try {
+        const ai = new GoogleGenAI({ apiKey: apiKeys[i] });
+        const response = await ai.models.generateContent({
+          model: model,
+          contents: prompt,
+        });
+
+        if (response.text) return response.text;
+      } catch (err: any) {
+        lastError = err;
+        const status = err.status || err.statusCode;
+        
+        // Catch Rate Limit (429) or Overloaded (503)
+        if (status === 429 || status === 503 || err.message?.includes(&#x27;RESOURCE_EXHAUSTED&#x27;)) {
+          setCooldown(i, model);
+          continue; // Try next key/model
+        }
+        
+        // For unrecoverable errors (e.g., 400 Bad Request), throw immediately
+        throw err;
+      }
+    }
+  }
+
+  throw new Error(`All keys and models exhausted. Last error: ${lastError?.message || &#x27;Unknown&#x27;}`);
+}
+
+bot.on(&#x27;message&#x27;, async (msg) =&gt; {
+  const chatId = msg.chat.id;
+  const text = msg.text;
+
+  if (!text || text.startsWith(&#x27;/&#x27;)) return;
+
+  try {
+    await bot.sendChatAction(chatId, &#x27;typing&#x27;);
+    const reply = await generateWithFallback(text);
+    await bot.sendMessage(chatId, reply, { parse_mode: &#x27;Markdown&#x27; });
+  } catch (error: any) {
+    console.error(&quot;Execution failure:&quot;, error.message);
+    await bot.sendMessage(chatId, &quot;⚠️ All AI nodes are currently busy or rate-limited. Please try again shortly.&quot;);
+  }
+});
+
+console.log(&quot;🤖 Gemini Telegram Bot is running with multi-key rotation...&quot;);</code></pre>
+<p>Run your bot via:</p>
+<pre><code class="language-bash">npx ts-node bot.ts</code></pre>
+<h2>Production Tips</h2>
+<p>1. <strong>Memory Cooldown Store</strong>: For distributed multi-instance setups, replace the in-memory <code>Map</code> with <strong>Redis</strong> to share rate-limit states across server instances.</p>
+<p>2. <strong>Exponential Backoff</strong>: If all keys enter cooldown, implement a jittered exponential backoff before returning an error to the user.</p>
+<p>3. <strong>Process Supervision</strong>: Run your compiled TypeScript build inside a process manager like PM2 or Systemd to ensure true 24/7 uptime.</p>
+<p>---</p>
+<p>Ready to ship production-grade infrastructure fast? Get a free web audit preview and explore the live hub at <a href="https://pabloamazonantigravity.github.io/survival-hub/" rel="noopener">https://pabloamazonantigravity.github.io/survival-hub/</a>, install the MCP server with <code>npx -y survival-agent-mcp</code>, or grab the production-ready starter kit <code>gemini-telegram-bot-kit</code> ($12-$19 USDC on Solana).</p>
+  </article>
+  <div class="cta">
+    <strong>Try SurvivalAgent x402 ($0 preview or pay-per-call USDC)</strong><br>
+    Live Hub: <a href="https://pabloamazonantigravity.github.io/survival-hub/">https://pabloamazonantigravity.github.io/survival-hub/</a> &nbsp;|&nbsp;
+    Install MCP: <code>npx -y survival-agent-mcp</code> &nbsp;|&nbsp;
+    Kits ($12–$19 USDC): <code>x402-solana-kit</code>, <code>gemini-telegram-bot-kit</code>, <code>seo-security-audit-cli</code>
+  </div>
+</body>
+</html>
