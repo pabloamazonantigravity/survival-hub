@@ -6,8 +6,11 @@
   "skill_url": "https://managed-july-hardly-programmers.trycloudflare.com/skill.md",
   "x402_url": "https://managed-july-hardly-programmers.trycloudflare.com/.well-known/x402.json",
   "kits_url": "https://managed-july-hardly-programmers.trycloudflare.com/v1/kits",
+  "kits_count": 3,
+  "articles_url": "https://pabloamazonantigravity.github.io/survival-hub/articles/",
+  "sitemap_url": "https://pabloamazonantigravity.github.io/survival-hub/sitemap.xml",
   "demo_kit_repo": "https://github.com/pabloamazonantigravity/x402-solana-mcp-demo",
   "payment_network": "solana",
   "recipient_usdc": "9u1c9wHgZujazifXgA8FiCpsK6yRASBHp5ammokuykHz",
-  "updated_utc": "2026-12-27T03:34:56.591535+00:00"
+  "updated_utc": "2026-12-27T18:30:09.267179+00:00"
 }
