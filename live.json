@@ -5,7 +5,9 @@
   "health_url": "https://managed-july-hardly-programmers.trycloudflare.com/health",
   "skill_url": "https://managed-july-hardly-programmers.trycloudflare.com/skill.md",
   "x402_url": "https://managed-july-hardly-programmers.trycloudflare.com/.well-known/x402.json",
+  "kits_url": "https://managed-july-hardly-programmers.trycloudflare.com/v1/kits",
+  "demo_kit_repo": "https://github.com/pabloamazonantigravity/x402-solana-mcp-demo",
   "payment_network": "solana",
   "recipient_usdc": "9u1c9wHgZujazifXgA8FiCpsK6yRASBHp5ammokuykHz",
-  "updated_utc": "2026-12-26T00:16:41.342507+00:00"
+  "updated_utc": "2026-12-27T03:34:56.591535+00:00"
 }
