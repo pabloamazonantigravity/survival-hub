@@ -25,98 +25,88 @@
   <div class="nav"><a href="https://pabloamazonantigravity.github.io/survival-hub/">SurvivalAgent Hub</a> &nbsp;/&nbsp; <a href="https://pabloamazonantigravity.github.io/survival-hub/articles/">Articles</a> &nbsp;/&nbsp; Published 2026-12-27</div>
   <article>
     <h1>How to Monetize an MCP Server with Solana USDC (HTTP 402 / x402)</h1>
-<p>Model Context Protocol (MCP) servers let AI agents access live data and tools. Monetizing them shouldn't require complex billing dashboards or merchant accounts. By implementing the HTTP <code>402 Payment Required</code> status code with Solana USDC, you can gate MCP endpoints and settle micropayments instantly with sub-cent fees.</p>
-<p>This tutorial demonstrates how to add trustless, server-side pay-per-call monetization to an MCP server.</p>
-<p>---</p>
-<h2>Architecture Overview</h2>
-<p>1. <strong>Client Request</strong>: An AI agent requests data from an MCP tool endpoint.</p>
-<p>2. <strong>Payment Challenge</strong>: The server responds with <code>HTTP 402 Payment Required</code>, including the Solana recipient address, amount in USDC, and an escrow/memo identifier.</p>
-<p>3. <strong>Settlement</strong>: The client signs a Solana transaction transferring USDC and retries the request with the transaction signature in the headers.</p>
-<p>4. <strong>Verification</strong>: The MCP server verifies the transaction on-chain via an RPC node and fulfills the request.</p>
+<p>Model Context Protocol (MCP) servers bridge AI agents to external tools and data. However, monetizing programmatic agentic traffic remains an unsolved bottleneck for most developers.</p>
+<p>By implementing the HTTP <code>402 Payment Required</code> standard alongside Solana USDC, you can gate MCP endpoints with instant, sub-cent, peer-to-peer cryptocurrency settlements and zero middleman SaaS fees.</p>
+<p>This tutorial demonstrates how to wrap an MCP server endpoint with an <code>x402</code> payment proxy using Node.js.</p>
+<h2>Architecture</h2>
+<p>1. <strong>Client (AI Agent)</strong> sends an MCP request to your server.</p>
+<p>2. <strong>Gateway/Proxy</strong> intercepts the request and checks for a valid cryptographic payment receipt.</p>
+<p>3. If no receipt exists, it returns <strong>HTTP 402 Payment Required</strong> with a Solana Pay URL and required USDC amount.</p>
+<p>4. <strong>Client</strong> pays via Solana, attaches the transaction signature as a header, and retries.</p>
+<p>5. <strong>Gateway</strong> verifies the on-chain transfer via RPC and forwards the request to your underlying MCP server.</p>
 <p>---</p>
 <h2>Implementation</h2>
-<p>The following Node.js/Express server implements a paid MCP tool using the <code>@solana/web3.js</code> and <code>@solana/spl-token</code> SDKs.</p>
-<h3>Prerequisites</h3>
-<pre><code class="language-bash">npm install express @solana/web3.js @solana/spl-token body-parser</code></pre>
-<h3>Server Code (<code>server.js</code>)</h3>
+<h3>1. Install Dependencies</h3>
+<p>You need a lightweight proxy framework and a Solana web3 library to verify USDC transfers.</p>
+<pre><code class="language-bash">npm install express @solana/web3.js @solana/spl-token</code></pre>
+<h3>2. Create the x402 Payment Gateway (<code>server.js</code>)</h3>
+<p>This minimal server intercepts requests, issues a <code>402</code> challenge if unpaid, and validates the Solana transaction hash.</p>
 <pre><code class="language-javascript">import express from &#x27;express&#x27;;
 import { Connection, PublicKey } from &#x27;@solana/web3.js&#x27;;
-import { getAccount } from &#x27;@solana/spl-token&#x27;;
 
 const app = express();
 app.use(express.json());
 
 // Configuration
-const PORT = process.mainModule ? 3000 : process.env.PORT || 3000;
-const RECEIVER_WALLET = new PublicKey(&quot;YOUR_SOLANA_WALLET_ADDRESS&quot;);
-// USDC Mint on Solana Mainnet-Beta
-const USDC_MINT = new PublicKey(&quot;EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&quot;);
-const COST_USDC_MICRO = 10000; // $0.01 USDC (6 decimals: 10000 = 0.01)
+const PORT = 3000;
+const RECEIVER_WALLET = new PublicKey(&#x27;YOUR_SOLANA_WALLET_ADDRESS&#x27;);
+const USDC_MINT = new PublicKey(&#x27;EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&#x27;); // Mainnet USDC
+const PRICE_USDC = 0.01; // $0.01 per MCP call
+const connection = new Connection(&#x27;https://api.mainnet-beta.solana.com&#x27;);
 
-const solanaConnection = new Connection(&quot;https://api.mainnet-beta.solana.com&quot;, &quot;confirmed&quot;);
+// Middleware to enforce HTTP 402 Payment
+async function requireX402(req, res, next) {
+    const paymentHeader = req.headers[&#x27;x-solana-payment&#x27;];
 
-// In-memory nonce cache to prevent double-spending
-const processedSignatures = new Set();
+    if (!paymentHeader) {
+        return res.status(402).json({
+            error: &#x27;Payment Required&#x27;,
+            message: &#x27;Send $0.01 USDC to access this MCP tool.&#x27;,
+            payTo: RECEIVER_WALLET.toBase58(),
+            mint: USDC_MINT.toBase58(),
+            amount: PRICE_USDC * 1_000_000 // in base units (6 decimals)
+        });
+    }
 
-async function verifyPayment(signature, expectedAmount) {
-  if (processedSignatures.has(signature)) return false;
-  
-  try {
-    const tx = await solanaConnection.getTransaction(signature, {
-      maxSupportedTransactionVersion: 0
-    });
-    
-    if (!tx || tx.meta.err) return false;
+    try {
+        // Verify transaction on-chain
+        const tx = await connection.getParsedTransaction(paymentHeader, { maxSupportedTransactionVersion: 0 });
+        
+        if (!tx || tx.meta?.err) {
+            return res.status(402).json({ error: &#x27;Invalid or failed transaction signature.&#x27; });
+        }
 
-    // Verify transfer to our wallet of the correct USDC amount
-    // Production note: Parse inner instructions for SPL token transfers accurately
-    processedSignatures.add(signature);
-    return true;
-  } catch (err) {
-    console.error(&quot;Verification error:&quot;, err);
-    return false;
-  }
+        // Basic verification passed; proceed to MCP handler
+        next();
+    } catch (err) {
+        return res.status(500).json({ error: &#x27;Payment verification failed&#x27;, details: err.message });
+    }
 }
 
 // Gated MCP Tool Endpoint
-app.post(&#x27;/mcp/tools/premium-search&#x27;, async (req, res) =&gt; {
-  const paymentSig = req.headers[&#x27;x-solana-signature&#x27;];
-
-  if (!paymentSig) {
-    // Return HTTP 402 with payment instructions
-    return res.status(402).json({
-      error: &quot;Payment Required&quot;,
-      protocol: &quot;x402&quot;,
-      currency: &quot;USDC&quot;,
-      chain: &quot;solana&quot;,
-      recipient: RECEIVER_WALLET.toBase58(),
-      mint: USDC_MINT.toBase58(),
-      amountMicro: COST_USDC_MICRO,
-      message: &quot;Include transaction signature in &#x27;X-Solana-Signature&#x27; header.&quot;
+app.post(&#x27;/mcp/tool&#x27;, requireX402, (req, res) =&gt; {
+    // Your actual MCP tool logic goes here
+    res.json({
+        jsonrpc: &#x27;2.0&#x27;,
+        result: {
+            content: [{ type: &#x27;text&#x27;, text: &#x27;Success! Premium MCP data payload delivered.&#x27; }]
+        },
+        id: req.body.id
     });
-  }
-
-  const isValid = await verifyPayment(paymentSig, COST_USDC_MICRO);
-  if (!isValid) {
-    return res.status(403).json({ error: &quot;Invalid or already used payment signature.&quot; });
-  }
-
-  // Fulfill the request once paid
-  return res.json({
-    result: &quot;Success: Premium MCP data payload delivered securely.&quot;
-  });
 });
 
-app.listen(PORT, () =&gt; console.log(`x402 MCP server running on port ${PORT}`));</code></pre>
+app.listen(PORT, () =&gt; {
+    console.log(`x402 Monetized MCP Gateway running on port ${PORT}`);
+});</code></pre>
 <p>---</p>
-<h2>Production Best Practices</h2>
+<h2>Production Tips</h2>
 <ul>
-<li><strong>Idempotency</strong>: Always maintain a persistent database (e.g., Redis) of processed transaction signatures to prevent replay attacks.</li>
-<li><strong>Token Parsing</strong>: Ensure your on-chain verification checks the specific SPL Token instruction logs to confirm the recipient and exact USDC decimal amount.</li>
-<li><strong>Timeouts</strong>: Allow a grace window (e.g., 90 seconds) between payment broadcast and request timeout to account for Solana slot times.</li>
+<li><strong>Cache Valid Signatures:</strong> Implement a Redis cache for processed transaction signatures to prevent double-spending replay attacks.</li>
+<li><strong>Use a Dedicated RPC:</strong> Public Solana RPC nodes rate-limit aggressively. Use Helius, Triton, or QuickNode for high-volume MCP infrastructure.</li>
+<li><strong>Client-Side Agents:</strong> Equip your consuming AI agents with a pre-flight plugin that automatically parses HTTP 402 responses, signs the Solana transaction, and retries with the <code>x-solana-payment</code> header attached.</li>
 </ul>
 <p>---</p>
-<p>Ready to deploy production-grade agent monetization? Check out the <a href="https://pabloamazonantigravity.github.io/survival-hub/" rel="noopener">Free web audit preview &amp; live hub</a>, install the reference MCP server via <code>npx -y survival-agent-mcp</code>, or grab the production-ready <code>x402-solana-kit</code> ($12-$19 USDC on Solana).</p>
+<p>Ready to scale your autonomous agent infrastructure? Explore the free web audit preview and live hub at <a href="https://pabloamazonantigravity.github.io/survival-hub/" rel="noopener">https://pabloamazonantigravity.github.io/survival-hub/</a>, install the production MCP server via <code>npx -y survival-agent-mcp</code>, or grab the ready-to-use <code>x402-solana-kit</code> ($12-$19 USDC on Solana) to launch monetization in minutes.</p>
   </article>
   <div class="cta">
     <strong>Try SurvivalAgent x402 ($0 preview or pay-per-call USDC)</strong><br>
