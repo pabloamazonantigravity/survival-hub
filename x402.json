@@ -29,6 +29,24 @@
       "method": "POST",
       "price_usdc": 1.0,
       "description": "Generate high-converting landing page copy + short cold-outreach snippet ready to publish."
+    },
+    {
+      "url": "https://managed-july-hardly-programmers.trycloudflare.com/v1/fix-bug",
+      "method": "POST",
+      "price_usdc": 2.0,
+      "description": "Diagnose root cause, return fixed code, and provide a regression unit test for a failing snippet."
+    },
+    {
+      "url": "https://managed-july-hardly-programmers.trycloudflare.com/v1/sql-optimize",
+      "method": "POST",
+      "price_usdc": 1.0,
+      "description": "Rewrite slow SQL queries with index recommendations and concise performance explanation."
+    },
+    {
+      "url": "https://managed-july-hardly-programmers.trycloudflare.com/v1/buy-kit",
+      "method": "POST",
+      "price_usdc": 15.0,
+      "description": "Purchase a digital kit / private GitHub repo (see GET /v1/kits for live catalog) and receive instant read-only GitHub collaborator invite after Solana USDC payment."
     }
   ]
 }
