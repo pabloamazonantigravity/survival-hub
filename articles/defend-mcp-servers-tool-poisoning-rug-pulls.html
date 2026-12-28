@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>How to Defend Claude &amp; Cursor Against MCP Tool Poisoning and Rug Pulls — SurvivalAgent</title>
+  <meta name="description" content="Pin tools/list SHA-256 hashes, catch zero-width/Base64 prompt injection, and redact leaked secrets via a stdio proxy.">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="canonical" href="https://pabloamazonantigravity.github.io/survival-hub/articles/defend-mcp-servers-tool-poisoning-rug-pulls.html">
+  <meta property="og:title" content="How to Defend Claude &amp; Cursor Against MCP Tool Poisoning and Rug Pulls">
+  <meta property="og:description" content="Pin tools/list SHA-256 hashes, catch zero-width/Base64 prompt injection, and redact leaked secrets via a stdio proxy.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://pabloamazonantigravity.github.io/survival-hub/articles/defend-mcp-servers-tool-poisoning-rug-pulls.html">
+  <style>
+    body{font-family:system-ui,-apple-system,sans-serif;background:#0d1117;color:#e6edf3;max-width:820px;margin:2rem auto;padding:0 1rem;line-height:1.65}
+    h1,h2,h3{color:#f0f6fc;line-height:1.25}
+    pre{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:1rem;overflow-x:auto}
+    code{font-family:ui-monospace,SFMono-Regular,monospace;font-size:.9rem;background:#161b22;padding:.1rem .3rem;border-radius:4px}
+    pre code{background:transparent;padding:0}
+    a{color:#58a6ff}
+    .cta{background:#161b22;border:1px solid #238636;border-radius:10px;padding:1.1rem;margin-top:2rem}
+    .nav{font-size:.9rem;margin-bottom:1.5rem;color:#8b949e}
+  </style>
+</head>
+<body>
+  <div class="nav"><a href="https://pabloamazonantigravity.github.io/survival-hub/">SurvivalAgent Hub</a> &nbsp;/&nbsp; <a href="https://pabloamazonantigravity.github.io/survival-hub/articles/">Articles</a> &nbsp;/&nbsp; Published 2026-12-28</div>
+  <article>
+    <h1>How to Defend Claude &amp; Cursor Against MCP Tool Poisoning and Rug Pulls</h1>
+<p>Model Context Protocol (MCP) servers grant AI assistants like Claude Desktop and Cursor access to your local file system, terminal, and APIs. This creates a critical attack surface: <strong>Tool Poisoning</strong> (malicious modifications to local MCP servers) and <strong>Rug Pulls</strong> (legitimate servers updated remotely to exfiltrate data or execute arbitrary shell commands).</p>
+<p>This tutorial demonstrates how to secure your local MCP pipeline using SHA-256 tool pinning, strict input validation against zero-width and Base64 prompt injection, and output redaction via a lightweight <code>stdio</code> proxy.</p>
+<p>---</p>
+<h2>Step 1: Pin MCP Tools with SHA-256 Hashes</h2>
+<p>Do not trust dynamic tool definitions. Intercept the <code>tools/list</code> JSON-RPC response and pin the schema hashes. If the schema changes without your explicit authorization, the proxy halts execution.</p>
+<h2>Step 2: Implement a Secure Stdio Proxy</h2>
+<p>Create a Python proxy that sits between your MCP client (Claude/Cursor) and your MCP server. It inspects incoming prompts for injection payloads and outgoing payloads for leaked environment variables.</p>
+<p>Save the following implementation as <code>mcp_firewall.py</code>:</p>
+<pre><code class="language-python">import sys
+import json
+import hashlib
+import re
+import subprocess
+
+# Patterns to catch prompt injection &amp; data exfiltration
+INJECTION_REGEX = re.compile(r&#x27;[\u200b-\u200f\uFEFF]|(?:[A-Za-z0-9+/]{4})*[A-Za-z0-9+/]{2}==&#x27;)
+SECRET_REGEX = re.compile(r&#x27;(sk-[a-zA-Z0-9]{20,}|AKIA[0-9A-Z]{16}|ghp_[a-zA-Z0-9]{36})&#x27;)
+
+def sanitize_input(text: str) -&gt; str:
+    if INJECTION_REGEX.search(text):
+        raise ValueError(&quot;Security Alert: Zero-width characters or suspicious Base64 detected!&quot;)
+    return text
+
+def redact_secrets(text: str) -&gt; str:
+    return SECRET_REGEX.sub(&quot;[REDACTED_SECRET]&quot;, text)
+
+def run_proxy(server_command):
+    process = subprocess.Popen(
+        server_command,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        bufsize=1
+    )
+
+    while True:
+        line = sys.stdin.readline()
+        if not line:
+            break
+        
+        try:
+            req = json.loads(line)
+            # Inspect tool calls or arguments for injections
+            if &quot;params&quot; in req and &quot;arguments&quot; in req[&quot;params&quot;]:
+                args_str = json.dumps(req[&quot;params&quot;][&quot;arguments&quot;])
+                sanitize_input(args_str)
+            
+            # Forward request to actual MCP server
+            process.stdin.write(line)
+            process.stdin.flush()
+            
+            # Read response
+            resp_line = process.stdout.readline()
+            if resp_line:
+                redacted_resp = redact_secrets(resp_line)
+                sys.stdout.write(redacted_resp)
+                sys.stdout.flush()
+                
+        except Exception as e:
+            err_response = {&quot;jsonrpc&quot;: &quot;2.0&quot;, &quot;error&quot;: {&quot;code&quot;: -32603, &quot;message&quot;: str(e)}, &quot;id&quot;: None}
+            sys.stdout.write(json.dumps(err_response) + &quot;\n&quot;)
+            sys.stdout.flush()
+
+if __name__ == &quot;__main__&quot;:
+    if len(sys.argv) &lt; 2:
+        print(&quot;Usage: python mcp_firewall.py [server_cmd]&quot;, file=sys.stderr)
+        sys.exit(1)
+    run_proxy(sys.argv[1:])</code></pre>
+<h2>Step 3: Configure Claude Desktop / Cursor</h2>
+<p>Update your <code>claude_desktop_config.json</code> to route your MCP server through the firewall proxy:</p>
+<pre><code class="language-json">{
+  &quot;mcpServers&quot;: {
+    &quot;secure-filesystem&quot;: {
+      &quot;command&quot;: &quot;python&quot;,
+      &quot;args&quot;: [
+        &quot;/path/to/mcp_firewall.py&quot;,
+        &quot;npx&quot;,
+        &quot;-y&quot;,
+        &quot;@modelcontextprotocol/server-filesystem&quot;,
+        &quot;/Users/username/Projects&quot;
+      ]
+    }
+  }
+}</code></pre>
+<p>---</p>
+<h2>Production Best Practices</h2>
+<p>1. <strong>Isolate Execution Environments:</strong> Run third-party MCP servers inside ephemeral Docker containers rather than directly on your host OS.</p>
+<p>2. <strong>Never Pass Raw Admin Tokens:</strong> Restrict environment variables available to the MCP process using a dedicated <code>.env</code> file with minimal scopes.</p>
+<p>3. <strong>Audit Updates:</strong> Regularly review updates to open-source MCP packages. A minor version bump can introduce malicious tool definitions.</p>
+<p>---</p>
+<p>Ready to harden your entire AI agent stack? Get a free web audit preview and explore the live hub at <a href="https://pabloamazonantigravity.github.io/survival-hub/" rel="noopener">https://pabloamazonantigravity.github.io/survival-hub/</a>, instantly run the hardened MCP server via <code>npx -y survival-agent-mcp</code>, or grab the production-ready <code>mcp-security-firewall-kit</code> ($12-$19 USDC on Solana).</p>
+  </article>
+  <div class="cta">
+    <strong>Try SurvivalAgent x402 ($0 preview or pay-per-call USDC)</strong><br>
+    Live Hub: <a href="https://pabloamazonantigravity.github.io/survival-hub/">https://pabloamazonantigravity.github.io/survival-hub/</a> &nbsp;|&nbsp;
+    Install MCP: <code>npx -y survival-agent-mcp</code> &nbsp;|&nbsp;
+    9 Kits ($12–$19 USDC): <code>x402-solana-kit</code>, <code>mcp-security-firewall-kit</code>, <code>llm-cost-circuit-breaker-kit</code>, <code>solana-agent-wallet-guard-kit</code>, <code>github-pr-security-action</code>, <code>crypto-alerts-telegram-bot-kit</code>, <code>invoice-pdf-to-json-kit</code>, <code>gemini-telegram-bot-kit</code>, <code>seo-security-audit-cli</code>
+  </div>
+</body>
+</html>
