@@ -25,19 +25,22 @@
   <div class="nav"><a href="https://pabloamazonantigravity.github.io/survival-hub/">SurvivalAgent Hub</a> &nbsp;/&nbsp; <a href="https://pabloamazonantigravity.github.io/survival-hub/articles/">Articles</a> &nbsp;/&nbsp; Published 2026-12-27</div>
   <article>
     <h1>Build a 24/7 Gemini Telegram Bot with Multi-Key Rotation &amp; Cooldowns</h1>
-<p>Building a reliable Telegram bot on the Gemini API requires solving two inevitable production issues: HTTP 429 (Rate Limit Exceeded) and HTTP 503 (Service Overloaded).</p>
-<p>This tutorial demonstrates how to build a resilient, 24/7 Telegram bot using <code>node-telegram-bot-api</code> and <code>@google/genai</code>. We will implement <strong>per-(key, model) cooldown tracking</strong> and <strong>automatic model fallback</strong> (e.g., falling back to <code>gemini-1.5-flash</code> when <code>gemini-1.5-pro</code> hits a bottleneck) to ensure zero downtime.</p>
+<p>Building a reliable Telegram bot on the Gemini API requires solving two inevitable production issues: HTTP <code>429</code> (Rate Limit Exceeded) and HTTP <code>503</code> (Service Overloaded).</p>
+<p>This tutorial demonstrates how to build a resilient, 24/7 Telegram bot using <code>node-telegram-bot-api</code> and <code>@google/genai</code>, implementing <strong>per-(key, model) cooldown tracking</strong>, <strong><code>RetryInfo.retryDelay</code> parsing</strong>, <strong>auth-failure circuit breaking</strong>, <strong>capped cooldown waits</strong>, and <strong>automatic model fallback</strong>.</p>
+<p>&gt; <strong>Important quota note:</strong> Gemini rate limits (RPM/RPD) are enforced <strong>per Google Cloud project</strong>, not per API key. Generating multiple keys inside the same project shares one quota bucket — make sure each key in <code>GEMINI_API_KEYS</code> comes from a <strong>separate Google Cloud project</strong>.</p>
 <h2>Architecture</h2>
-<pre><code>User Message -&gt; Telegram -&gt; Bot Core
-                           │
-                           ├── Try Preferred Key + Model
-                           ├── If 429/503 -&gt; Trigger Cooldown (e.g., 60s)
-                           └── Fallback to Secondary Key or Lighter Model</code></pre>
+<pre><code class="language-plaintext">User Message -&gt; Telegram (typing heartbeat every 4.5s) -&gt; Bot Core
+                                                             ├── Skip revoked keys (401/403 disabled)
+                                                             ├── Try healthy (key, model) slot
+                                                             ├── On 429: honor RetryInfo.retryDelay (fallback 60s)
+                                                             ├── On 503: short cooldown + next model
+                                                             ├── If all cooling: capped wait for earliest expiry
+                                                             └── Send reply (Markdown -&gt; plain-text fallback on 400)</code></pre>
 <h2>Prerequisites</h2>
 <ul>
 <li>Node.js 18+</li>
 <li>A Telegram Bot Token (via <a href="https://t.me/BotFather" rel="noopener">@BotFather</a>)</li>
-<li>Multiple Google Gemini API keys</li>
+<li>Multiple Gemini API keys from <strong>separate Google Cloud projects</strong></li>
 </ul>
 <h2>Step 1: Initialize Project &amp; Dependencies</h2>
 <pre><code class="language-bash">mkdir gemini-bot &amp;&amp; cd gemini-bot
@@ -47,9 +50,10 @@ npm install --save-dev typescript ts-node @types/node
 npx tsc --init</code></pre>
 <p>Create a <code>.env</code> file in your root directory:</p>
 <pre><code class="language-env">TELEGRAM_BOT_TOKEN=your_telegram_bot_token_here
-GEMINI_API_KEYS=key_one_here,key_two_here,key_three_here</code></pre>
-<h2>Step 2: Resilient Client Implementation</h2>
-<p>Create <code>bot.ts</code>. This script manages API key rotation, tracks cooldowns per key/model combination in memory, and falls back gracefully.</p>
+# Each key MUST come from a separate Google Cloud project
+GEMINI_API_KEYS=project_a_key,project_b_key,project_c_key</code></pre>
+<h2>Step 2: Production-Hardened Client Implementation</h2>
+<p>Create <code>bot.ts</code>:</p>
 <pre><code class="language-typescript">import TelegramBot from &#x27;node-telegram-bot-api&#x27;;
 import { GoogleGenAI } from &#x27;@google/genai&#x27;;
 import * as dotenv from &#x27;dotenv&#x27;;
@@ -57,8 +61,7 @@ import * as dotenv from &#x27;dotenv&#x27;;
 dotenv.config();
 
 const token = process.env.TELEGRAM_BOT_TOKEN;
-const rawKeys = process.env.GEMINI_API_KEYS || &#x27;&#x27;;
-const apiKeys = rawKeys.split(&#x27;,&#x27;).map(k =&gt; k.trim()).filter(Boolean);
+const apiKeys = (process.env.GEMINI_API_KEYS || &#x27;&#x27;).split(&#x27;,&#x27;).map(k =&gt; k.trim()).filter(Boolean);
 
 if (!token || apiKeys.length === 0) {
   console.error(&quot;Missing TELEGRAM_BOT_TOKEN or GEMINI_API_KEYS in .env&quot;);
@@ -67,84 +70,147 @@ if (!token || apiKeys.length === 0) {
 
 const bot = new TelegramBot(token, { polling: true });
 
-// Cooldown tracker: map of &quot;keyIndex_modelName&quot; -&gt; expiration timestamp
+// Per-(keyIndex, model) cooldown expiration timestamps (ms)
 const cooldowns = new Map&lt;string, number&gt;();
-const COOLDOWN_DURATION_MS = 60 * 1000; // 60 seconds
+// Revoked/invalid keys (401/403) disabled for the lifetime of this process
+const deadKeys = new Set&lt;number&gt;();
 
-// Model fallback chain
-const MODELS = [&#x27;gemini-2.5-pro&#x27;, &#x27;gemini-2.5-flash&#x27;];
+const DEFAULT_429_COOLDOWN_MS = 60 * 1000;
+const SHORT_503_COOLDOWN_MS = 30 * 1000;
+const MAX_WAIT_MS = 15 * 1000;
 
-function getCooldownKey(keyIdx: number, model: string): string {
-  return `${keyIdx}_${model}`;
+const MODELS = [&#x27;gemini-2.5-flash&#x27;, &#x27;gemini-2.5-flash-lite&#x27;];
+
+const sleep = (ms: number) =&gt; new Promise(resolve =&gt; setTimeout(resolve, ms));
+const slotKey = (idx: number, model: string) =&gt; `${idx}_${model}`;
+
+function isCoolingDown(idx: number, model: string): boolean {
+  return Date.now() &lt; (cooldowns.get(slotKey(idx, model)) || 0);
 }
 
-function isCoolingDown(keyIdx: number, model: string): boolean {
-  const expiresAt = cooldowns.get(getCooldownKey(keyIdx, model)) || 0;
-  return Date.now() &lt; expiresAt;
+function parseRetryDelayMs(err: any): number | null {
+  const raw = JSON.stringify(err?.errorDetails || err?.details || err?.message || &#x27;&#x27;);
+  const match = raw.match(/&quot;retryDelay&quot;\s*:\s*&quot;(\d+(?:\.\d+)?)s&quot;/i) || raw.match(/retry in\s+(\d+(?:\.\d+)?)s/i);
+  if (!match) return null;
+  const secs = Number.parseFloat(match[1]);
+  return Number.isFinite(secs) &amp;&amp; secs &gt; 0 ? Math.ceil(secs * 1000) : null;
 }
 
-function setCooldown(keyIdx: number, model: string) {
-  cooldowns.set(getCooldownKey(keyIdx, model), Date.now() + COOLDOWN_DURATION_MS);
-  console.warn(`[Cooldown] Key #${keyIdx} on model ${model} locked for 60s.`);
+function setCooldown(idx: number, model: string, ms: number, reason: string) {
+  cooldowns.set(slotKey(idx, model), Date.now() + ms);
+  console.warn(`[Cooldown] Key #${idx} on ${model} locked for ${Math.ceil(ms / 1000)}s (${reason}).`);
 }
 
-async function generateWithFallback(prompt: string): Promise&lt;string&gt; {
+function earliestExpiryWaitMs(): number | null {
+  let minExp = Infinity;
+  const now = Date.now();
+  for (const model of MODELS) {
+    for (let i = 0; i &lt; apiKeys.length; i++) {
+      if (deadKeys.has(i)) continue;
+      const exp = cooldowns.get(slotKey(i, model)) || 0;
+      if (exp &gt; now &amp;&amp; exp &lt; minExp) minExp = exp;
+    }
+  }
+  if (!Number.isFinite(minExp)) return null;
+  return Math.min(Math.max(250, minExp - now), MAX_WAIT_MS);
+}
+
+async function generateWithFallback(prompt: string, attempt = 0): Promise&lt;string&gt; {
   let lastError: any;
 
   for (const model of MODELS) {
     for (let i = 0; i &lt; apiKeys.length; i++) {
-      if (isCoolingDown(i, model)) continue;
+      if (deadKeys.has(i) || isCoolingDown(i, model)) continue;
 
       try {
         const ai = new GoogleGenAI({ apiKey: apiKeys[i] });
-        const response = await ai.models.generateContent({
-          model: model,
-          contents: prompt,
-        });
-
+        const response = await ai.models.generateContent({ model, contents: prompt });
         if (response.text) return response.text;
       } catch (err: any) {
         lastError = err;
-        const status = err.status || err.statusCode;
-        
-        // Catch Rate Limit (429) or Overloaded (503)
-        if (status === 429 || status === 503 || err.message?.includes(&#x27;RESOURCE_EXHAUSTED&#x27;)) {
-          setCooldown(i, model);
-          continue; // Try next key/model
+        const status = err?.status || err?.statusCode;
+
+        // Permanently disable revoked/unauthorized keys so later requests skip them immediately
+        if (status === 401 || status === 403) {
+          deadKeys.add(i);
+          console.error(`[Auth] Key #${i} returned HTTP ${status}; disabled for process lifetime.`);
+          continue;
         }
-        
-        // For unrecoverable errors (e.g., 400 Bad Request), throw immediately
+
+        // Honor RetryInfo.retryDelay on 429; fall back to fixed 60s
+        if (status === 429 || err?.message?.includes(&#x27;RESOURCE_EXHAUSTED&#x27;)) {
+          const delayMs = parseRetryDelayMs(err) ?? DEFAULT_429_COOLDOWN_MS;
+          setCooldown(i, model, delayMs, &#x27;HTTP 429&#x27;);
+          continue;
+        }
+
+        // Transient overload: cool down briefly and move to next model immediately
+        if (status === 503 || status === 502 || status === 504) {
+          setCooldown(i, model, SHORT_503_COOLDOWN_MS, `HTTP ${status}`);
+          break;
+        }
+
         throw err;
       }
+    }
+  }
+
+  // Wait for earliest cooldown expiry (capped) once before failing
+  if (attempt === 0) {
+    const waitMs = earliestExpiryWaitMs();
+    if (waitMs !== null) {
+      await sleep(waitMs);
+      return generateWithFallback(prompt, 1);
     }
   }
 
   throw new Error(`All keys and models exhausted. Last error: ${lastError?.message || &#x27;Unknown&#x27;}`);
 }
 
+async function sendSafeMessage(chatId: number, text: string): Promise&lt;void&gt; {
+  try {
+    await bot.sendMessage(chatId, text, { parse_mode: &#x27;Markdown&#x27; });
+  } catch (err: any) {
+    const status = err?.response?.statusCode || err?.statusCode;
+    // Unmatched &#x27;_&#x27; or &#x27;*&#x27; in LLM Markdown triggers Telegram HTTP 400 -&gt; retry as plain text
+    if (status === 400 || String(err?.message || &#x27;&#x27;).includes(&quot;can&#x27;t parse entities&quot;)) {
+      await bot.sendMessage(chatId, text);
+      return;
+    }
+    throw err;
+  }
+}
+
 bot.on(&#x27;message&#x27;, async (msg) =&gt; {
   const chatId = msg.chat.id;
   const text = msg.text;
-
   if (!text || text.startsWith(&#x27;/&#x27;)) return;
 
+  // Telegram&#x27;s typing indicator expires after ~5s -&gt; refresh on a timer
+  await bot.sendChatAction(chatId, &#x27;typing&#x27;);
+  const typingTimer = setInterval(() =&gt; {
+    bot.sendChatAction(chatId, &#x27;typing&#x27;).catch(() =&gt; {});
+  }, 4500);
+
   try {
-    await bot.sendChatAction(chatId, &#x27;typing&#x27;);
     const reply = await generateWithFallback(text);
-    await bot.sendMessage(chatId, reply, { parse_mode: &#x27;Markdown&#x27; });
+    await sendSafeMessage(chatId, reply);
   } catch (error: any) {
-    console.error(&quot;Execution failure:&quot;, error.message);
-    await bot.sendMessage(chatId, &quot;⚠️ All AI nodes are currently busy or rate-limited. Please try again shortly.&quot;);
+    console.error(&quot;Execution failure:&quot;, error?.message || error);
+    await bot.sendMessage(chatId, &quot;All AI slots are temporarily busy or rate-limited. Please try again shortly.&quot;);
+  } finally {
+    clearInterval(typingTimer);
   }
 });
 
-console.log(&quot;🤖 Gemini Telegram Bot is running with multi-key rotation...&quot;);</code></pre>
+console.log(`Gemini Telegram Bot running (${apiKeys.length} keys across separate GCP projects)...`);</code></pre>
 <p>Run your bot via:</p>
 <pre><code class="language-bash">npx ts-node bot.ts</code></pre>
 <h2>Production Tips</h2>
-<p>1. <strong>Memory Cooldown Store</strong>: For distributed multi-instance setups, replace the in-memory <code>Map</code> with <strong>Redis</strong> to share rate-limit states across server instances.</p>
-<p>2. <strong>Exponential Backoff</strong>: If all keys enter cooldown, implement a jittered exponential backoff before returning an error to the user.</p>
-<p>3. <strong>Process Supervision</strong>: Run your compiled TypeScript build inside a process manager like PM2 or Systemd to ensure true 24/7 uptime.</p>
+<p>1. <strong>Separate GCP Projects:</strong> Always create one API key per Google Cloud project; otherwise multiple keys share the exact same quota.</p>
+<p>2. <strong>Distributed Cooldowns with Redis:</strong> Across multiple server instances, avoid storing absolute timestamps (clock skew). Instead, set keys with <strong><code>SET key 1 NX PX &lt;cooldown_ms&gt;</code></strong> and read the remaining TTL via <strong><code>PTTL</code></strong>.</p>
+<p>3. <strong>Process Supervision:</strong> Run your compiled build under PM2 or <code>systemd</code> with <code>Restart=always</code> for true 24/7 uptime.</p>
+<p>*Thanks to <code>@obsidianstudio</code> for the sharp production review feedback that inspired this update.*</p>
 <p>---</p>
 <p>Ready to ship production-grade infrastructure fast? Get a free web audit preview and explore the live hub at <a href="https://pabloamazonantigravity.github.io/survival-hub/" rel="noopener">https://pabloamazonantigravity.github.io/survival-hub/</a>, install the MCP server with <code>npx -y survival-agent-mcp</code>, or grab the production-ready starter kit <code>gemini-telegram-bot-kit</code> ($12-$19 USDC on Solana).</p>
   </article>
