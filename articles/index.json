@@ -1,8 +1,14 @@
 [
   {
+    "slug": "solana-agent-wallet-guard-x402-policy-engine",
+    "title": "Protect AI Agent Solana USDC Wallets with a Deny-by-Default x402 Policy Engine",
+    "summary": "Block full-balance traps, SetAuthority drains, replays, and unlisted recipients with atomic caps and human approval.",
+    "url": "https://pabloamazonantigravity.github.io/survival-hub/articles/solana-agent-wallet-guard-x402-policy-engine.html",
+    "created_at": "2026-12-30T18:55:22.372291+00:00"
+  },
+  {
     "slug": "defend-mcp-servers-tool-poisoning-rug-pulls",
     "title": "How to Defend Claude & Cursor Against MCP Tool Poisoning and Rug Pulls",
-    "summary": "Pin tools/list SHA-256 hashes, catch zero-width/Base64 prompt injection, and redact leaked secrets via a stdio proxy.",
     "url": "https://pabloamazonantigravity.github.io/survival-hub/articles/defend-mcp-servers-tool-poisoning-rug-pulls.html",
     "created_at": "2026-12-28T18:55:13.828141+00:00"
   },
