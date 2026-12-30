@@ -167,9 +167,18 @@
     .kit-desc{margin:0;color:var(--muted);font-size:.87rem;flex:1}
     .audit-line{font-size:.76rem;color:#86efac;display:flex;align-items:center;gap:.35rem}
     .check-dot{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:99px;background:rgba(16,245,160,.16);color:var(--em);font-size:.68rem}
+    .kit-meta{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
     .kit-meta code{background:rgba(4,7,14,.75);border:1px solid rgba(148,163,184,.14);padding:.2rem .48rem;border-radius:6px;color:#7dd3fc;font-size:.75rem;font-family:var(--mono)}
+    .demo-link{color:var(--muted);font-size:.78rem;text-decoration:none;white-space:nowrap;transition:.15s}
+    .demo-link:hover{color:var(--em)}
+    .btn-paypal{
+      display:inline-flex;align-items:center;justify-content:center;gap:.35rem;flex:1;
+      padding:.62rem .9rem;border-radius:10px;font-size:.86rem;font-weight:700;text-decoration:none;
+      color:#f8fafc;background:linear-gradient(120deg,#2563eb,#0284c7);
+      border:1px solid rgba(96,165,250,.4);transition:transform .16s,box-shadow .2s;
+    }
+    .btn-paypal:hover{box-shadow:0 0 20px rgba(56,189,248,.38);transform:translateY(-1px)}
     .kit-actions{display:flex;gap:.55rem;margin-top:.2rem}
-    .kit-actions .btn-ghost{flex:1}
 
     .flow-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.95rem}
     .flow-card{background:var(--glass);border:1px solid var(--glass-b);border-radius:14px;padding:1.1rem}
@@ -245,9 +254,9 @@
 
   <div class="wrap">
     <div class="hero">
-      <div class="status-pill"><span class="pulse"></span> LIVE 24/7 &middot; SOLANA SPL USDC &middot; ZERO SUBSCRIPTIONS</div>
+      <div class="status-pill"><span class="pulse"></span> LIVE 24/7 &middot; CARD / PAYPAL + SOLANA USDC &middot; INSTANT DELIVERY</div>
       <h1>Production AI Kits Built for <span class="grad">Autonomous Builders</span></h1>
-      <p class="sub">Own audited Python &amp; Node.js source code once ($12–$19 USDC). Hardened with SSRF firewalls, atomic SQLite WAL locks, and full automated test suites — delivered to your GitHub in seconds.</p>
+      <p class="sub">Own audited Python &amp; Node.js source code once ($12–$19). Instant download via <strong>Card / PayPal</strong> or instant GitHub invite via <strong>Solana USDC</strong> — zero subscriptions.</p>
       <div class="cta-row">
         <a class="btn-hero" href="#kits">Explore All 10 Kits &rarr;</a>
         <a class="btn-ghost" href="https://managed-july-hardly-programmers.trycloudflare.com/ui">Try Free SEO &amp; Security Preview</a>
@@ -319,170 +328,200 @@
           <div class="kit-glow"></div>
           <div class="kit-top">
             <span class="cat-chip cat-security">AI &amp; MCP Security</span>
-            <span class="price-pill">$12 <small>USDC</small></span>
+            <span class="price-pill">$12 <small>USD</small></span>
           </div>
           <h3>GitHub PR Security Action (14 CWE Rules + SARIF)</h3>
           <p class="kit-desc">Drop-in GitHub Action &amp; CLI scanning PR diffs for SQLi, RCE, secrets, TOCTOU, SSRF, XSS with SARIF 2.1.0 &amp; inline PR comments.</p>
           <div class="audit-line">
             <span class="check-dot">&#10003;</span> 8/8 tests · 14 CWE Rules · SARIF 2.1.0
           </div>
-          <div class="kit-meta"><code>github-pr-security-action</code></div>
+          <div class="kit-meta">
+            <code>github-pr-security-action</code>
+            <a class="demo-link" href="https://github.com/pabloamazonantigravity/github-pr-security-action-demo" target="_blank" rel="noopener">Free Demo &#8599;</a>
+          </div>
           <div class="kit-actions">
-            <a class="btn-ghost" href="https://github.com/pabloamazonantigravity/github-pr-security-action-demo" target="_blank" rel="noopener">Free Demo &rarr;</a>
-            <button class="btn-cyber" type="button" data-buy-slug="github-pr-security-action" data-buy-title="GitHub PR Security Action (14 CWE Rules + SARIF)" data-buy-price="12.00">Buy with USDC</button>
+            <a class="btn-paypal" href="https://payhip.com/b/yEpjv" target="_blank" rel="noopener">Card / PayPal</a>
+            <button class="btn-cyber" type="button" data-buy-slug="github-pr-security-action" data-buy-title="GitHub PR Security Action (14 CWE Rules + SARIF)" data-buy-price="12.00">Solana USDC</button>
           </div>
         </article>
         <article class="kit-card" data-cat="security">
           <div class="kit-glow"></div>
           <div class="kit-top">
             <span class="cat-chip cat-security">AI &amp; MCP Security</span>
-            <span class="price-pill">$12 <small>USDC</small></span>
+            <span class="price-pill">$12 <small>USD</small></span>
           </div>
           <h3>SEO &amp; Security Audit CLI</h3>
           <p class="kit-desc">Deterministic technical SEO and HTTP security headers CLI with SSRF protection (Markdown/JSON).</p>
           <div class="audit-line">
             <span class="check-dot">&#10003;</span> 3/3 tests · SSRF-safe · JSON/MD
           </div>
-          <div class="kit-meta"><code>seo-security-audit-cli</code></div>
+          <div class="kit-meta">
+            <code>seo-security-audit-cli</code>
+            <a class="demo-link" href="https://github.com/pabloamazonantigravity/seo-security-audit-demo" target="_blank" rel="noopener">Free Demo &#8599;</a>
+          </div>
           <div class="kit-actions">
-            <a class="btn-ghost" href="https://github.com/pabloamazonantigravity/seo-security-audit-demo" target="_blank" rel="noopener">Free Demo &rarr;</a>
-            <button class="btn-cyber" type="button" data-buy-slug="seo-security-audit-cli" data-buy-title="SEO &amp; Security Audit CLI" data-buy-price="12.00">Buy with USDC</button>
+            <a class="btn-paypal" href="https://payhip.com/b/gakvr" target="_blank" rel="noopener">Card / PayPal</a>
+            <button class="btn-cyber" type="button" data-buy-slug="seo-security-audit-cli" data-buy-title="SEO &amp; Security Audit CLI" data-buy-price="12.00">Solana USDC</button>
           </div>
         </article>
         <article class="kit-card" data-cat="solana">
           <div class="kit-glow"></div>
           <div class="kit-top">
             <span class="cat-chip cat-solana">Solana &amp; x402</span>
-            <span class="price-pill">$15 <small>USDC</small></span>
+            <span class="price-pill">$15 <small>USD</small></span>
           </div>
           <h3>Crypto Alerts Telegram Bot Kit (Funding &amp; Volume)</h3>
           <p class="kit-desc">Self-hosted 24/7 Telegram bot using free Binance public feeds for price targets, volatility, extreme funding rates &amp; whale volume spikes.</p>
           <div class="audit-line">
             <span class="check-dot">&#10003;</span> 8/8 tests · Binance Free Feed · WAL
           </div>
-          <div class="kit-meta"><code>crypto-alerts-telegram-bot-kit</code></div>
+          <div class="kit-meta">
+            <code>crypto-alerts-telegram-bot-kit</code>
+            <a class="demo-link" href="https://github.com/pabloamazonantigravity/crypto-alerts-telegram-bot-demo" target="_blank" rel="noopener">Free Demo &#8599;</a>
+          </div>
           <div class="kit-actions">
-            <a class="btn-ghost" href="https://github.com/pabloamazonantigravity/crypto-alerts-telegram-bot-demo" target="_blank" rel="noopener">Free Demo &rarr;</a>
-            <button class="btn-cyber" type="button" data-buy-slug="crypto-alerts-telegram-bot-kit" data-buy-title="Crypto Alerts Telegram Bot Kit (Funding &amp; Volume)" data-buy-price="15.00">Buy with USDC</button>
+            <a class="btn-paypal" href="https://payhip.com/b/DMHLp" target="_blank" rel="noopener">Card / PayPal</a>
+            <button class="btn-cyber" type="button" data-buy-slug="crypto-alerts-telegram-bot-kit" data-buy-title="Crypto Alerts Telegram Bot Kit (Funding &amp; Volume)" data-buy-price="15.00">Solana USDC</button>
           </div>
         </article>
         <article class="kit-card" data-cat="automation">
           <div class="kit-glow"></div>
           <div class="kit-top">
             <span class="cat-chip cat-automation">Automation &amp; Bots</span>
-            <span class="price-pill">$15 <small>USDC</small></span>
+            <span class="price-pill">$15 <small>USD</small></span>
           </div>
           <h3>Gemini Telegram Bot Kit (Multi-Key Pool)</h3>
           <p class="kit-desc">24/7 Telegram bot with per-(key,model) Gemini cooldowns, auto fallback, and SQLite WAL memory.</p>
           <div class="audit-line">
             <span class="check-dot">&#10003;</span> 8/8 tests · Multi-Key · RetryInfo
           </div>
-          <div class="kit-meta"><code>gemini-telegram-bot-kit</code></div>
+          <div class="kit-meta">
+            <code>gemini-telegram-bot-kit</code>
+            <a class="demo-link" href="https://github.com/pabloamazonantigravity/gemini-telegram-bot-demo" target="_blank" rel="noopener">Free Demo &#8599;</a>
+          </div>
           <div class="kit-actions">
-            <a class="btn-ghost" href="https://github.com/pabloamazonantigravity/gemini-telegram-bot-demo" target="_blank" rel="noopener">Free Demo &rarr;</a>
-            <button class="btn-cyber" type="button" data-buy-slug="gemini-telegram-bot-kit" data-buy-title="Gemini Telegram Bot Kit (Multi-Key Pool)" data-buy-price="15.00">Buy with USDC</button>
+            <a class="btn-paypal" href="https://payhip.com/b/xwzpb" target="_blank" rel="noopener">Card / PayPal</a>
+            <button class="btn-cyber" type="button" data-buy-slug="gemini-telegram-bot-kit" data-buy-title="Gemini Telegram Bot Kit (Multi-Key Pool)" data-buy-price="15.00">Solana USDC</button>
           </div>
         </article>
         <article class="kit-card" data-cat="automation">
           <div class="kit-glow"></div>
           <div class="kit-top">
             <span class="cat-chip cat-automation">Automation &amp; Bots</span>
-            <span class="price-pill">$15 <small>USDC</small></span>
+            <span class="price-pill">$15 <small>USD</small></span>
           </div>
           <h3>Invoice PDF/Email to Reconciled JSON &amp; CSV Kit</h3>
           <p class="kit-desc">Hybrid extractor for PDFs, emails, and text normalizing US/EU decimals with arithmetic reconciliation, batch CLI &amp; FastAPI microservice.</p>
           <div class="audit-line">
             <span class="check-dot">&#10003;</span> 9/9 tests · US/EU Decimals · FastAPI
           </div>
-          <div class="kit-meta"><code>invoice-pdf-to-json-kit</code></div>
+          <div class="kit-meta">
+            <code>invoice-pdf-to-json-kit</code>
+            <a class="demo-link" href="https://github.com/pabloamazonantigravity/invoice-pdf-to-json-demo" target="_blank" rel="noopener">Free Demo &#8599;</a>
+          </div>
           <div class="kit-actions">
-            <a class="btn-ghost" href="https://github.com/pabloamazonantigravity/invoice-pdf-to-json-demo" target="_blank" rel="noopener">Free Demo &rarr;</a>
-            <button class="btn-cyber" type="button" data-buy-slug="invoice-pdf-to-json-kit" data-buy-title="Invoice PDF/Email to Reconciled JSON &amp; CSV Kit" data-buy-price="15.00">Buy with USDC</button>
+            <a class="btn-paypal" href="https://payhip.com/b/zZFt3" target="_blank" rel="noopener">Card / PayPal</a>
+            <button class="btn-cyber" type="button" data-buy-slug="invoice-pdf-to-json-kit" data-buy-title="Invoice PDF/Email to Reconciled JSON &amp; CSV Kit" data-buy-price="15.00">Solana USDC</button>
           </div>
         </article>
         <article class="kit-card" data-cat="security">
           <div class="kit-glow"></div>
           <div class="kit-top">
             <span class="cat-chip cat-security">AI &amp; MCP Security</span>
-            <span class="price-pill">$15 <small>USDC</small></span>
+            <span class="price-pill">$15 <small>USD</small></span>
           </div>
           <h3>LLM Cost Circuit Breaker Kit (Anti-Loop &amp; Budget Caps)</h3>
           <p class="kit-desc">Python + SQLite WAL proxy with atomic two-phase budget holds, A-&gt;B-&gt;A-&gt;B loop breaker, TTL cache, kill switch &amp; Telegram alerts.</p>
           <div class="audit-line">
             <span class="check-dot">&#10003;</span> 6/6 tests · Atomic Holds · Loop Breaker
           </div>
-          <div class="kit-meta"><code>llm-cost-circuit-breaker-kit</code></div>
+          <div class="kit-meta">
+            <code>llm-cost-circuit-breaker-kit</code>
+            <a class="demo-link" href="https://github.com/pabloamazonantigravity/llm-cost-circuit-breaker-demo" target="_blank" rel="noopener">Free Demo &#8599;</a>
+          </div>
           <div class="kit-actions">
-            <a class="btn-ghost" href="https://github.com/pabloamazonantigravity/llm-cost-circuit-breaker-demo" target="_blank" rel="noopener">Free Demo &rarr;</a>
-            <button class="btn-cyber" type="button" data-buy-slug="llm-cost-circuit-breaker-kit" data-buy-title="LLM Cost Circuit Breaker Kit (Anti-Loop &amp; Budget Caps)" data-buy-price="15.00">Buy with USDC</button>
+            <a class="btn-paypal" href="https://payhip.com/b/m9waL" target="_blank" rel="noopener">Card / PayPal</a>
+            <button class="btn-cyber" type="button" data-buy-slug="llm-cost-circuit-breaker-kit" data-buy-title="LLM Cost Circuit Breaker Kit (Anti-Loop &amp; Budget Caps)" data-buy-price="15.00">Solana USDC</button>
           </div>
         </article>
         <article class="kit-card" data-cat="automation">
           <div class="kit-glow"></div>
           <div class="kit-top">
             <span class="cat-chip cat-automation">Automation &amp; Bots</span>
-            <span class="price-pill">$15 <small>USDC</small></span>
+            <span class="price-pill">$15 <small>USD</small></span>
           </div>
           <h3>Web Monitor Alerts Bot Kit (Telegram + Discord)</h3>
           <p class="kit-desc">Self-hosted Python + SQLite WAL bot monitoring price drops, stock restocks, remote jobs/deals RSS/Atom/JSON feeds, and competitor page diffs with SSRF protection and atomic cooldowns.</p>
           <div class="audit-line">
             <span class="check-dot">&#10003;</span> 12/12 tests · SSRF-safe · Telegram/Discord
           </div>
-          <div class="kit-meta"><code>web-monitor-alerts-bot-kit</code></div>
+          <div class="kit-meta">
+            <code>web-monitor-alerts-bot-kit</code>
+            <a class="demo-link" href="https://github.com/pabloamazonantigravity/web-monitor-alerts-bot-demo" target="_blank" rel="noopener">Free Demo &#8599;</a>
+          </div>
           <div class="kit-actions">
-            <a class="btn-ghost" href="https://github.com/pabloamazonantigravity/web-monitor-alerts-bot-demo" target="_blank" rel="noopener">Free Demo &rarr;</a>
-            <button class="btn-cyber" type="button" data-buy-slug="web-monitor-alerts-bot-kit" data-buy-title="Web Monitor Alerts Bot Kit (Telegram + Discord)" data-buy-price="15.00">Buy with USDC</button>
+            <a class="btn-paypal" href="https://payhip.com/b/0SF2f" target="_blank" rel="noopener">Card / PayPal</a>
+            <button class="btn-cyber" type="button" data-buy-slug="web-monitor-alerts-bot-kit" data-buy-title="Web Monitor Alerts Bot Kit (Telegram + Discord)" data-buy-price="15.00">Solana USDC</button>
           </div>
         </article>
         <article class="kit-card" data-cat="security">
           <div class="kit-glow"></div>
           <div class="kit-top">
             <span class="cat-chip cat-security">AI &amp; MCP Security</span>
-            <span class="price-pill">$19 <small>USDC</small></span>
+            <span class="price-pill">$19 <small>USD</small></span>
           </div>
           <h3>MCP Security Firewall Kit (Tool Poisoning &amp; Rug Pulls)</h3>
           <p class="kit-desc">Drop-in stdio MCP firewall proxy: tools/list poisoning scanner, SHA-256 rug pull lockfile, secret/SSRF guard &amp; JSONL audit log.</p>
           <div class="audit-line">
             <span class="check-dot">&#10003;</span> 9/9 tests · Red-team 15/15 · Stdio Proxy
           </div>
-          <div class="kit-meta"><code>mcp-security-firewall-kit</code></div>
+          <div class="kit-meta">
+            <code>mcp-security-firewall-kit</code>
+            <a class="demo-link" href="https://github.com/pabloamazonantigravity/mcp-security-firewall-demo" target="_blank" rel="noopener">Free Demo &#8599;</a>
+          </div>
           <div class="kit-actions">
-            <a class="btn-ghost" href="https://github.com/pabloamazonantigravity/mcp-security-firewall-demo" target="_blank" rel="noopener">Free Demo &rarr;</a>
-            <button class="btn-cyber" type="button" data-buy-slug="mcp-security-firewall-kit" data-buy-title="MCP Security Firewall Kit (Tool Poisoning &amp; Rug Pulls)" data-buy-price="19.00">Buy with USDC</button>
+            <a class="btn-paypal" href="https://payhip.com/b/heg8o" target="_blank" rel="noopener">Card / PayPal</a>
+            <button class="btn-cyber" type="button" data-buy-slug="mcp-security-firewall-kit" data-buy-title="MCP Security Firewall Kit (Tool Poisoning &amp; Rug Pulls)" data-buy-price="19.00">Solana USDC</button>
           </div>
         </article>
         <article class="kit-card" data-cat="solana">
           <div class="kit-glow"></div>
           <div class="kit-top">
             <span class="cat-chip cat-solana">Solana &amp; x402</span>
-            <span class="price-pill">$19 <small>USDC</small></span>
+            <span class="price-pill">$19 <small>USD</small></span>
           </div>
           <h3>Solana Agent Wallet Guard Kit (x402 Policy Engine)</h3>
           <p class="kit-desc">Deny-by-default Solana USDC x402 guard: allowlists, atomic caps, SetAuthority block, full-balance trap guard, replay block &amp; human approvals.</p>
           <div class="audit-line">
             <span class="check-dot">&#10003;</span> 7/7 tests · Red-team 15/15 · x402 Policy
           </div>
-          <div class="kit-meta"><code>solana-agent-wallet-guard-kit</code></div>
+          <div class="kit-meta">
+            <code>solana-agent-wallet-guard-kit</code>
+            <a class="demo-link" href="https://github.com/pabloamazonantigravity/solana-agent-wallet-guard-demo" target="_blank" rel="noopener">Free Demo &#8599;</a>
+          </div>
           <div class="kit-actions">
-            <a class="btn-ghost" href="https://github.com/pabloamazonantigravity/solana-agent-wallet-guard-demo" target="_blank" rel="noopener">Free Demo &rarr;</a>
-            <button class="btn-cyber" type="button" data-buy-slug="solana-agent-wallet-guard-kit" data-buy-title="Solana Agent Wallet Guard Kit (x402 Policy Engine)" data-buy-price="19.00">Buy with USDC</button>
+            <a class="btn-paypal" href="https://payhip.com/b/0vUYe" target="_blank" rel="noopener">Card / PayPal</a>
+            <button class="btn-cyber" type="button" data-buy-slug="solana-agent-wallet-guard-kit" data-buy-title="Solana Agent Wallet Guard Kit (x402 Policy Engine)" data-buy-price="19.00">Solana USDC</button>
           </div>
         </article>
         <article class="kit-card" data-cat="solana">
           <div class="kit-glow"></div>
           <div class="kit-top">
             <span class="cat-chip cat-solana">Solana &amp; x402</span>
-            <span class="price-pill">$19 <small>USDC</small></span>
+            <span class="price-pill">$19 <small>USD</small></span>
           </div>
           <h3>x402 Solana USDC + MCP Monetization Starter Kit</h3>
           <p class="kit-desc">Production FastAPI Solana USDC x402 verifier (anti-replay + rate limiter), zero-dependency Node.js MCP template, and pytest suite. Instant GitHub invite on payment.</p>
           <div class="audit-line">
             <span class="check-dot">&#10003;</span> 3/3 tests · Solana SPL USDC · MCP
           </div>
-          <div class="kit-meta"><code>x402-solana-kit</code></div>
+          <div class="kit-meta">
+            <code>x402-solana-kit</code>
+            <a class="demo-link" href="https://github.com/pabloamazonantigravity/x402-solana-mcp-demo" target="_blank" rel="noopener">Free Demo &#8599;</a>
+          </div>
           <div class="kit-actions">
-            <a class="btn-ghost" href="https://github.com/pabloamazonantigravity/x402-solana-mcp-demo" target="_blank" rel="noopener">Free Demo &rarr;</a>
-            <button class="btn-cyber" type="button" data-buy-slug="x402-solana-kit" data-buy-title="x402 Solana USDC + MCP Monetization Starter Kit" data-buy-price="19.00">Buy with USDC</button>
+            <a class="btn-paypal" href="https://payhip.com/b/KLnpq" target="_blank" rel="noopener">Card / PayPal</a>
+            <button class="btn-cyber" type="button" data-buy-slug="x402-solana-kit" data-buy-title="x402 Solana USDC + MCP Monetization Starter Kit" data-buy-price="19.00">Solana USDC</button>
           </div>
         </article>
       </div>
@@ -516,7 +555,7 @@
 
     <footer>
       <div><strong>SOLANA USDC Wallet:</strong> <code>9u1c9wHgZujazifXgA8FiCpsK6yRASBHp5ammokuykHz</code><br><strong>Live Endpoint:</strong> <code>https://managed-july-hardly-programmers.trycloudflare.com</code></div>
-      <div>Synced 2026-12-30 04:41:08 UTC &middot; <a href="./live.json">live.json</a> &middot; <a href="./x402.json">x402.json</a> &middot; <a href="./skill.md">SKILL.md</a> &middot; <a href="./sitemap.xml">sitemap.xml</a></div>
+      <div>Synced 2026-12-30 15:34:47 UTC &middot; <a href="./live.json">live.json</a> &middot; <a href="./x402.json">x402.json</a> &middot; <a href="./skill.md">SKILL.md</a> &middot; <a href="./sitemap.xml">sitemap.xml</a></div>
     </footer>
   </div>
 
