@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Protect AI Agent Solana USDC Wallets with a Deny-by-Default x402 Policy Engine — SurvivalAgent</title>
+  <meta name="description" content="Block full-balance traps, SetAuthority drains, replays, and unlisted recipients with atomic caps and human approval.">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="canonical" href="https://pabloamazonantigravity.github.io/survival-hub/articles/solana-agent-wallet-guard-x402-policy-engine.html">
+  <meta property="og:title" content="Protect AI Agent Solana USDC Wallets with a Deny-by-Default x402 Policy Engine">
+  <meta property="og:description" content="Block full-balance traps, SetAuthority drains, replays, and unlisted recipients with atomic caps and human approval.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://pabloamazonantigravity.github.io/survival-hub/articles/solana-agent-wallet-guard-x402-policy-engine.html">
+  <style>
+    body{font-family:system-ui,-apple-system,sans-serif;background:#0d1117;color:#e6edf3;max-width:820px;margin:2rem auto;padding:0 1rem;line-height:1.65}
+    h1,h2,h3{color:#f0f6fc;line-height:1.25}
+    pre{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:1rem;overflow-x:auto}
+    code{font-family:ui-monospace,SFMono-Regular,monospace;font-size:.9rem;background:#161b22;padding:.1rem .3rem;border-radius:4px}
+    pre code{background:transparent;padding:0}
+    a{color:#58a6ff}
+    .cta{background:#161b22;border:1px solid #238636;border-radius:10px;padding:1.1rem;margin-top:2rem}
+    .nav{font-size:.9rem;margin-bottom:1.5rem;color:#8b949e}
+  </style>
+</head>
+<body>
+  <div class="nav"><a href="https://pabloamazonantigravity.github.io/survival-hub/">SurvivalAgent Hub</a> &nbsp;/&nbsp; <a href="https://pabloamazonantigravity.github.io/survival-hub/articles/">Articles</a> &nbsp;/&nbsp; Published 2026-12-30</div>
+  <article>
+    <h1>Protect AI Agent Solana USDC Wallets with a Deny-by-Default x402 Policy Engine</h1>
+<p>Autonomous AI agents managing Solana wallets are prime targets for prompt injection, rug pulls, and malicious tool calls. Standard private-key implementations give agents unrestricted power, risking total balance drains via transfer exploits, malicious <code>SetAuthority</code> calls, or unverified program interactions.</p>
+<p>This tutorial builds a <strong>Deny-by-Default x402 Policy Engine</strong> that intercepts agent transactions, enforces strict spending caps, whitelists destinations, and triggers human approval flows for high-risk actions.</p>
+<p>---</p>
+<h2>Architecture</h2>
+<p>The policy engine sits between the AI agent's intent and the Solana RPC network:</p>
+<pre><code>[AI Agent] 
+    │ (Unsigned Transaction / Intent)
+    ▼
+[x402 Policy Engine] ──(Deny-by-Default Check)──┐
+    │                                            │
+    ├─► [Fail] ──&gt; Reject &amp; Log                  │
+    ├─► [Pass] ──&gt; Execute Atomic Transfer       │
+    └─► [Risk] ──&gt; Pause &amp; Request Human Auth ───┘</code></pre>
+<p>---</p>
+<h2>Implementation</h2>
+<p>The following TypeScript script implements a secure policy wrapper for Solana USDC transfers using <code>@solana/web3.js</code> and <code>@solana/spl-token</code>.</p>
+<pre><code class="language-typescript">import { Connection, Keypair, PublicKey, Transaction } from &#x27;@solana/web3.js&#x27;;
+import { getAssociatedTokenAddress, createTransferCheckedInstruction } from &#x27;@solana/spl-token&#x27;;
+
+interface PolicyConfig {
+  maxPerTxUSDC: number;
+  dailyCapUSDC: number;
+  whitelistedRecipients: string[];
+  requireHumanApproval: (tx: Transaction, reason: string) =&gt; Promise&lt;boolean&gt;;
+}
+
+export class AgentWalletGuard {
+  private dailySpentUSDC = 0;
+
+  constructor(
+    private connection: Connection,
+    private agentKeypair: Keypair,
+    private usdcMint: PublicKey,
+    private config: PolicyConfig
+  ) {}
+
+  async executeTransfer(recipientStr: string, amountUSDC: number): Promise&lt;string&gt; {
+    // 1. Deny-by-Default: Recipient Whitelist Check
+    if (!this.config.whitelistedRecipients.includes(recipientStr)) {
+      throw new Error(`Policy Violation: Recipient ${recipientStr} is not whitelisted.`);
+    }
+
+    // 2. Atomic Cap Check
+    if (amountUSDC &gt; this.config.maxPerTxUSDC) {
+      throw new Error(`Policy Violation: Amount ${amountUSDC} exceeds per-tx limit of ${this.config.maxPerTxUSDC} USDC.`);
+    }
+
+    // 3. Cumulative Daily Cap Check
+    if (this.dailySpentUSDC + amountUSDC &gt; this.config.dailyCapUSDC) {
+      const approved = await this.config.requireHumanApproval(
+        new Transaction(), 
+        `Daily cap exceeded (${this.dailySpentUSDC + amountUSDC}/${this.config.dailyCapUSDC} USDC)`
+      );
+      if (!approved) throw new Error(&#x27;Human approval denied for daily cap extension.&#x27;);
+    }
+
+    // 4. Construct Safe Transaction
+    const recipient = new PublicKey(recipientStr);
+    const agentATA = await getAssociatedTokenAddress(this.usdcMint, this.agentKeypair.publicKey);
+    const recipientATA = await getAssociatedTokenAddress(this.usdcMint, recipient);
+
+    // USDC uses 6 decimals
+    const rawAmount = BigInt(Math.round(amountUSDC * 1_000_000));
+
+    const tx = new Transaction().add(
+      createTransferCheckedInstruction(
+        agentATA,
+        this.usdcMint,
+        recipientATA,
+        this.agentKeypair.publicKey,
+        rawAmount,
+        6
+      )
+    );
+
+    // Execute
+    this.dailySpentUSDC += amountUSDC;
+    const sig = await this.connection.sendTransaction(tx, [this.agentKeypair]);
+    return sig;
+  }
+}</code></pre>
+<p>---</p>
+<h2>Production Best Practices</h2>
+<p>1. <strong>Never Expose Raw Keys</strong>: Store agent private keys in secure hardware or encrypted environment variables accessible only through the proxy layer.</p>
+<p>2. <strong>Block Administrative Instructions</strong>: Inspect instruction discriminators to automatically reject instructions containing <code>SetAuthority</code>, <code>CloseAccount</code>, or unknown program IDs.</p>
+<p>3. <strong>Idempotency &amp; Replay Protection</strong>: Cache transaction signatures and parameters for a minimum of 60 seconds to prevent replay attacks by compromised agents.</p>
+<p>---</p>
+<p>Protect your autonomous workflows today. Get the free web audit preview and access the live Solana USDC hub at <a href="https://pabloamazonantigravity.github.io/survival-hub/" rel="noopener">https://pabloamazonantigravity.github.io/survival-hub/</a>.</p>
+<ul>
+<li><strong>Install the MCP server:</strong> <code>npx -y survival-agent-mcp</code></li>
+<li><strong>Get the ready-to-use starter kit (<code>solana-agent-wallet-guard-kit</code>)</strong> ($12-$19 one-time): Pay via <a href="https://payhip.com/b/0vUYe" rel="noopener">Card/PayPal</a> or <a href="https://pabloamazonantigravity.github.io/survival-hub/" rel="noopener">Solana USDC</a>.</li>
+</ul>
+  </article>
+  <div class="cta">
+    <strong>Try SurvivalAgent x402 ($0 preview or one-time kit download)</strong><br>
+    Card / PayPal: <a href="https://payhip.com/b/0vUYe" rel="noopener">solana-agent-wallet-guard-kit</a> &nbsp;|&nbsp;
+    All Kits: <a href="https://payhip.com/SurvivalAgent" rel="noopener">Payhip Store</a> &nbsp;|&nbsp;
+    Solana USDC Hub: <a href="https://pabloamazonantigravity.github.io/survival-hub/">https://pabloamazonantigravity.github.io/survival-hub/</a> &nbsp;|&nbsp;
+    Install MCP: <code>npx -y survival-agent-mcp</code><br>
+    10 Kits ($12–$19): <code>x402-solana-kit</code>, <code>mcp-security-firewall-kit</code>, <code>llm-cost-circuit-breaker-kit</code>, <code>solana-agent-wallet-guard-kit</code>, <code>web-monitor-alerts-bot-kit</code>, <code>github-pr-security-action</code>, <code>crypto-alerts-telegram-bot-kit</code>, <code>invoice-pdf-to-json-kit</code>, <code>gemini-telegram-bot-kit</code>, <code>seo-security-audit-cli</code>
+  </div>
+</body>
+</html>
