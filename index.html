@@ -2,465 +2,716 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>SurvivalAgent — Audited Self-Hosted Kits &amp; x402 AI Tools</title>
-  <meta name="description" content="10 tested, zero-SaaS self-hosted developer kits for MCP security, Solana x402 wallets, LLM cost control, PR scanning, and web monitoring. Instant GitHub delivery via Solana USDC.">
+  <title>SurvivalAgent — Futuristic Self-Hosted AI Kits &amp; x402 Protocol</title>
+  <meta name="description" content="10 audited, zero-SaaS self-hosted developer kits for MCP security, Solana x402 wallets, LLM cost circuit breakers, PR scanning, and web monitoring. Instant GitHub delivery via Solana USDC.">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta property="og:title" content="SurvivalAgent — 10 Audited Kits &amp; x402 AI Tools">
-  <meta property="og:description" content="Self-hosted Python/Node kits with SSRF protection, atomic SQLite WAL guards, and live test suites. Pay once in Solana USDC.">
+  <meta property="og:description" content="Own the full Python/Node source code once ($12–$19 USDC). Live simulation previews, SSRF protection, atomic SQLite WAL safety, instant GitHub delivery.">
   <meta property="og:type" content="website">
   <style>
-    :root{--bg:#090d16;--panel:#111827;--panel2:#0f172a;--line:#1f2937;--text:#f1f5f9;--muted:#94a3b8;--green:#22c55e;--green-d:#16a34a;--blue:#38bdf8;--amber:#f59e0b;--red:#ef4444}
+    :root{
+      --bg:#04070e;--bg2:#070c17;--glass:rgba(13,20,36,0.72);--glass-b:rgba(148,163,184,0.14);
+      --text:#f8fafc;--muted:#94a3b8;--dim:#64748b;
+      --em:#10f5a0;--em2:#06b6d4;--vi:#8b5cf6;--am:#fbbf24;--rd:#fb7185;
+      --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    }
     *{box-sizing:border-box}
-    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(ellipse at top,#132238 0%,var(--bg) 55%);color:var(--text);line-height:1.55}
-    .wrap{max-width:1100px;margin:0 auto;padding:1.25rem 1rem 3.5rem}
-    header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.75rem;padding:.5rem 0 1.25rem;border-bottom:1px solid var(--line)}
-    .brand{font-weight:800;font-size:1.1rem;letter-spacing:-.02em;display:flex;align-items:center;gap:.5rem}
-    .dot{width:9px;height:9px;border-radius:99px;background:var(--green);box-shadow:0 0 10px var(--green)}
-    nav{display:flex;flex-wrap:wrap;gap:.9rem;font-size:.9rem}
-    nav a{color:var(--muted);text-decoration:none}nav a:hover{color:var(--text)}
-    .hero{padding:2.4rem 0 1.6rem;text-align:center}
-    .pill{display:inline-block;padding:.25rem .7rem;border:1px solid #1e3a5f;background:#0c223a;color:var(--blue);border-radius:99px;font-size:.8rem;font-weight:600;margin-bottom:1rem}
-    h1{margin:0 auto .75rem;font-size:clamp(1.75rem,4vw,2.65rem);line-height:1.15;max-width:820px;letter-spacing:-.03em}
-    .sub{color:var(--muted);max-width:680px;margin:0 auto 1.4rem;font-size:1.02rem}
-    .cta-row{display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem;margin-bottom:1.3rem}
-    .btn-primary,.btn-ghost,.btn-hero{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;border-radius:8px;padding:.55rem 1rem;font-size:.9rem;font-weight:600;text-decoration:none;cursor:pointer;border:1px solid transparent;transition:.15s}
-    .btn-hero{background:var(--green);color:#052e16;padding:.7rem 1.2rem}
-    .btn-hero:hover{background:#4ade80}
-    .btn-primary{background:var(--green-d);color:#fff;flex:1}
-    .btn-primary:hover{background:var(--green);color:#052e16}
-    .btn-ghost{background:transparent;border-color:#334155;color:var(--text);flex:1}
-    .btn-ghost:hover{border-color:var(--blue);color:var(--blue)}
-    .install-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:.75rem;max-width:840px;margin:1rem auto 0;text-align:left}
-    .install-box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:.7rem .9rem;display:flex;justify-content:space-between;align-items:center;gap:.5rem}
-    .install-box small{display:block;color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.05em}
-    .install-box code,.cmd,.addr{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem;color:#e2e8f0;word-break:break-all}
-    .copy-mini{background:#1e293b;border:1px solid #334155;color:#e2e8f0;border-radius:6px;padding:.28rem .55rem;font-size:.74rem;cursor:pointer;white-space:nowrap}
-    .copy-mini:hover{border-color:var(--green);color:var(--green)}
-    section{margin-top:2.4rem}
-    h2{font-size:1.35rem;margin:0 0 .35rem;letter-spacing:-.02em}
-    .sec-sub{color:var(--muted);margin:0 0 1rem;font-size:.93rem}
-    .preview-shell{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-    .tabs{display:flex;flex-wrap:wrap;gap:.25rem;padding:.55rem;background:var(--panel2);border-bottom:1px solid var(--line)}
-    .tab{background:transparent;border:1px solid transparent;color:var(--muted);padding:.45rem .8rem;border-radius:8px;font-size:.85rem;font-weight:600;cursor:pointer}
-    .tab.active{background:#1e293b;border-color:#334155;color:var(--text)}
-    .tab-pane{display:none;padding:1.15rem}
-    .tab-pane.active{display:block}
-    .preview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:.9rem}
-    .alert-card{background:#0b1220;border:1px solid #1e293b;border-left:3px solid var(--green);border-radius:10px;padding:.85rem;font-family:ui-monospace,SFMono-Regular,monospace;font-size:.82rem;white-space:pre-wrap}
-    .alert-card.discord{border-left-color:#818cf8}
-    .alert-card.warn{border-left-color:var(--amber)}
-    .alert-card.deny{border-left-color:var(--red)}
-    .label-tag{display:inline-block;font-family:system-ui,sans-serif;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:.35rem}
-    .kits-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem}
-    .kit-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1.1rem;display:flex;flex-direction:column;gap:.6rem}
-    .kit-card:hover{border-color:#334155}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.55;
+      background:
+        radial-gradient(900px 480px at 18% -8%,rgba(16,245,160,0.14),transparent 60%),
+        radial-gradient(760px 440px at 88% 2%,rgba(6,182,212,0.15),transparent 58%),
+        radial-gradient(700px 520px at 55% 42%,rgba(139,92,246,0.09),transparent 65%),
+        var(--bg);
+      min-height:100vh;overflow-x:hidden;
+    }
+    body::before{
+      content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+      background-image:linear-gradient(rgba(148,163,184,0.045) 1px,transparent 1px),
+                       linear-gradient(90deg,rgba(148,163,184,0.045) 1px,transparent 1px);
+      background-size:44px 44px;
+      mask-image:radial-gradient(ellipse 85% 65% at 50% 0%,#000 35%,transparent 90%);
+      -webkit-mask-image:radial-gradient(ellipse 85% 65% at 50% 0%,#000 35%,transparent 90%);
+    }
+    .wrap{position:relative;z-index:1;max-width:1160px;margin:0 auto;padding:0 1.25rem 4rem}
+    header{
+      position:sticky;top:0;z-index:40;margin:0 -1.25rem;padding:.85rem 1.25rem;
+      background:rgba(4,7,14,0.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+      border-bottom:1px solid var(--glass-b);
+    }
+    .nav-inner{max-width:1160px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.8rem}
+    .brand{font-weight:800;font-size:1.08rem;letter-spacing:-.02em;display:flex;align-items:center;gap:.6rem}
+    .logo-mark{
+      width:28px;height:28px;border-radius:8px;display:grid;place-items:center;
+      background:linear-gradient(135deg,rgba(16,245,160,.22),rgba(6,182,212,.22));
+      border:1px solid rgba(16,245,160,.45);box-shadow:0 0 18px rgba(16,245,160,.22);
+    }
+    .pulse{width:7px;height:7px;border-radius:99px;background:var(--em);box-shadow:0 0 0 0 rgba(16,245,160,.7);animation:pulse 2s infinite}
+    @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(16,245,160,.65)}70%{box-shadow:0 0 0 9px rgba(16,245,160,0)}100%{box-shadow:0 0 0 0 rgba(16,245,160,0)}}
+    nav{display:flex;flex-wrap:wrap;align-items:center;gap:1.1rem;font-size:.88rem}
+    nav a{color:var(--muted);text-decoration:none;transition:.15s}nav a:hover{color:var(--em)}
+    .nav-cta{padding:.38rem .8rem;border-radius:99px;background:rgba(16,245,160,.12);border:1px solid rgba(16,245,160,.38);color:var(--em)!important;font-weight:600}
+
+    .hero{padding:3.4rem 0 2.2rem;text-align:center}
+    .status-pill{
+      display:inline-flex;align-items:center;gap:.55rem;padding:.32rem .85rem;border-radius:99px;
+      background:rgba(16,245,160,.07);border:1px solid rgba(16,245,160,.28);color:#a7f3d0;
+      font-size:.78rem;font-weight:600;letter-spacing:.02em;margin-bottom:1.25rem;
+    }
+    h1{
+      margin:0 auto .9rem;max-width:860px;font-size:clamp(2.1rem,5vw,3.5rem);line-height:1.08;
+      letter-spacing:-.04em;font-weight:850;
+    }
+    .grad{
+      background:linear-gradient(110deg,#10f5a0 0%,#38bdf8 48%,#c084fc 100%);
+      -webkit-background-clip:text;background-clip:text;color:transparent;
+    }
+    .sub{color:var(--muted);max-width:670px;margin:0 auto 1.75rem;font-size:1.05rem}
+    .cta-row{display:flex;flex-wrap:wrap;justify-content:center;gap:.75rem;margin-bottom:2rem}
+    .btn-hero,.btn-cyber,.btn-ghost,.btn-sim{
+      display:inline-flex;align-items:center;justify-content:center;gap:.45rem;
+      border-radius:10px;font-size:.9rem;font-weight:700;text-decoration:none;cursor:pointer;
+      transition:transform .16s,box-shadow .2s,border-color .2s,background .2s;border:1px solid transparent;
+    }
+    .btn-hero{
+      padding:.78rem 1.45rem;color:#022c1b;
+      background:linear-gradient(120deg,#10f5a0,#22d3ee);
+      box-shadow:0 0 28px rgba(16,245,160,.32);
+    }
+    .btn-hero:hover{transform:translateY(-2px);box-shadow:0 0 38px rgba(16,245,160,.5)}
+    .btn-ghost{padding:.62rem 1.05rem;background:rgba(15,23,42,.7);border-color:rgba(148,163,184,.24);color:var(--text)}
+    .btn-ghost:hover{border-color:var(--em2);color:#bae6fd;transform:translateY(-1px)}
+    .btn-cyber{
+      padding:.62rem 1.05rem;flex:1;color:#022c1b;
+      background:linear-gradient(120deg,#10f5a0,#38bdf8);
+    }
+    .btn-cyber:hover{box-shadow:0 0 22px rgba(16,245,160,.4);transform:translateY(-1px)}
+    .btn-sim{padding:.42rem .9rem;background:rgba(16,245,160,.12);border-color:rgba(16,245,160,.38);color:var(--em);font-size:.8rem}
+    .btn-sim:hover{background:rgba(16,245,160,.22)}
+
+    .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.85rem;margin:0 auto 1.6rem;max-width:960px}
+    .kpi{
+      background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--glass-b);
+      border-radius:14px;padding:1rem;text-align:center;
+    }
+    .kpi strong{display:block;font-size:1.55rem;font-weight:800;letter-spacing:-.03em;color:var(--text)}
+    .kpi strong span{color:var(--em)}
+    .kpi small{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em}
+
+    .install-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:.85rem;max-width:960px;margin:0 auto;text-align:left}
+    .install-box{
+      background:rgba(7,12,23,.9);border:1px solid var(--glass-b);border-radius:12px;
+      padding:.75rem .95rem;display:flex;justify-content:space-between;align-items:center;gap:.75rem;
+    }
+    .install-text{min-width:0;flex:1}
+    .install-text small{display:block;color:var(--dim);font-size:.69rem;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.15rem}
+    .install-text code{display:block;font-family:var(--mono);font-size:.82rem;color:#e2e8f0;white-space:nowrap;overflow-x:auto}
+    .copy-btn{
+      background:rgba(30,41,59,.85);border:1px solid rgba(148,163,184,.25);color:#e2e8f0;
+      border-radius:8px;padding:.38rem .7rem;font-size:.75rem;font-weight:600;cursor:pointer;white-space:nowrap;transition:.15s;
+    }
+    .copy-btn:hover{border-color:var(--em);color:var(--em)}
+
+    section{margin-top:3.4rem}
+    .sec-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:.8rem;margin-bottom:1.1rem}
+    h2{margin:0;font-size:1.55rem;letter-spacing:-.025em}
+    .sec-sub{margin:.2rem 0 0;color:var(--muted);font-size:.93rem}
+
+    .term-shell{
+      background:rgba(6,10,19,.92);border:1px solid rgba(56,189,248,.22);border-radius:16px;
+      box-shadow:0 24px 64px rgba(0,0,0,.48),0 0 40px rgba(6,182,212,.06);overflow:hidden;
+    }
+    .term-bar{
+      display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.6rem;
+      padding:.65rem .95rem;background:rgba(15,23,42,.9);border-bottom:1px solid var(--glass-b);
+    }
+    .dots{display:flex;gap:6px;align-items:center}
+    .dots i{width:10px;height:10px;border-radius:99px;display:block}
+    .dots i:nth-child(1){background:#fb7185}.dots i:nth-child(2){background:#fbbf24}.dots i:nth-child(3){background:#10f5a0}
+    .tabs{display:flex;flex-wrap:wrap;gap:.3rem}
+    .tab{
+      background:transparent;border:1px solid transparent;color:var(--muted);padding:.38rem .75rem;
+      border-radius:8px;font-size:.82rem;font-weight:600;cursor:pointer;transition:.15s;
+    }
+    .tab.active{background:rgba(56,189,248,.14);border-color:rgba(56,189,248,.38);color:#e0f2fe}
+    .term-body{padding:1.25rem;font-family:var(--mono);font-size:.84rem;min-height:210px;white-space:pre-wrap;color:#cbd5e1}
+    .ln-ok{color:#34d399}.ln-cy{color:#38bdf8}.ln-am{color:#fbbf24}.ln-rd{color:#fb7185}.ln-dm{color:#64748b}
+    .cursor{display:inline-block;width:8px;height:14px;background:var(--em);vertical-align:middle;animation:blink 1s step-end infinite}
+    @keyframes blink{50%{opacity:0}}
+
+    .filters{display:flex;flex-wrap:wrap;gap:.45rem}
+    .flt{
+      background:rgba(15,23,42,.7);border:1px solid var(--glass-b);color:var(--muted);
+      padding:.4rem .85rem;border-radius:99px;font-size:.82rem;font-weight:600;cursor:pointer;transition:.15s;
+    }
+    .flt.active,.flt:hover{border-color:var(--em);color:var(--em);background:rgba(16,245,160,.09)}
+
+    .kits-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.05rem}
+    .kit-card{
+      position:relative;overflow:hidden;background:var(--glass);backdrop-filter:blur(12px);
+      border:1px solid var(--glass-b);border-radius:16px;padding:1.2rem;
+      display:flex;flex-direction:column;gap:.65rem;transition:transform .18s,border-color .2s,box-shadow .2s;
+    }
+    .kit-card:hover{transform:translateY(-3px);border-color:rgba(16,245,160,.45);box-shadow:0 16px 40px rgba(0,0,0,.38),0 0 28px rgba(16,245,160,.08)}
+    .kit-glow{position:absolute;top:-50px;right:-50px;width:130px;height:130px;border-radius:99px;background:radial-gradient(circle,rgba(56,189,248,.16),transparent 70%);pointer-events:none}
     .kit-top{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
-    .badge{font-size:.72rem;background:#0f291e;color:#4ade80;border:1px solid #14532d;border-radius:99px;padding:.18rem .55rem;font-weight:600}
-    .price{font-size:1.15rem;font-weight:800;color:var(--text)}.price small{font-size:.72rem;color:var(--muted);font-weight:600}
-    .kit-card h3{margin:0;font-size:1.02rem;line-height:1.3}
+    .cat-chip{font-size:.69rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:.2rem .58rem;border-radius:99px;border:1px solid}
+    .cat-security{background:rgba(251,113,133,.1);color:#fda4af;border-color:rgba(251,113,133,.3)}
+    .cat-automation{background:rgba(56,189,248,.1);color:#7dd3fc;border-color:rgba(56,189,248,.3)}
+    .cat-solana{background:rgba(139,92,246,.14);color:#c4b5fd;border-color:rgba(139,92,246,.35)}
+    .price-pill{font-size:1.18rem;font-weight:850;letter-spacing:-.02em}
+    .price-pill small{font-size:.7rem;color:var(--muted);font-weight:600}
+    .kit-card h3{margin:0;font-size:1.05rem;line-height:1.3}
     .kit-desc{margin:0;color:var(--muted);font-size:.87rem;flex:1}
-    .kit-meta code{background:#0b1220;padding:.18rem .4rem;border-radius:5px;color:var(--blue);font-size:.76rem}
-    .kit-actions{display:flex;gap:.5rem;margin-top:.2rem}
-    .buy-drawer{margin-top:.55rem;padding:.75rem;background:#0b1220;border:1px dashed #334155;border-radius:8px}
-    .tiny{margin:.35rem 0;font-size:.8rem;color:#cbd5e1;line-height:1.5}
-    .table-wrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
-    table{width:100%;border-collapse:collapse;min-width:580px}
-    th,td{padding:.65rem .85rem;border-bottom:1px solid var(--line);text-align:left;font-size:.88rem}
-    th{color:var(--muted);font-weight:600;background:var(--panel2)}
-    td.num{white-space:nowrap;font-weight:700;color:var(--green)}
-    footer{margin-top:2.8rem;padding-top:1.25rem;border-top:1px solid var(--line);color:var(--muted);font-size:.83rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:.75rem}
-    footer code{color:#cbd5e1}
+    .audit-line{font-size:.76rem;color:#86efac;display:flex;align-items:center;gap:.35rem}
+    .check-dot{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:99px;background:rgba(16,245,160,.16);color:var(--em);font-size:.68rem}
+    .kit-meta code{background:rgba(4,7,14,.75);border:1px solid rgba(148,163,184,.14);padding:.2rem .48rem;border-radius:6px;color:#7dd3fc;font-size:.75rem;font-family:var(--mono)}
+    .kit-actions{display:flex;gap:.55rem;margin-top:.2rem}
+    .kit-actions .btn-ghost{flex:1}
+
+    .flow-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.95rem}
+    .flow-card{background:var(--glass);border:1px solid var(--glass-b);border-radius:14px;padding:1.1rem}
+    .step-num{font-family:var(--mono);font-size:.74rem;color:var(--em);font-weight:700;letter-spacing:.08em}
+    .flow-card h4{margin:.3rem 0;font-size:1rem}.flow-card p{margin:0;color:var(--muted);font-size:.86rem}
+
+    .table-wrap{overflow-x:auto;background:var(--glass);border:1px solid var(--glass-b);border-radius:14px}
+    table{width:100%;border-collapse:collapse;min-width:600px}
+    th,td{padding:.7rem .9rem;border-bottom:1px solid rgba(148,163,184,.12);text-align:left;font-size:.88rem}
+    th{color:var(--dim);font-size:.76rem;text-transform:uppercase;letter-spacing:.06em;background:rgba(7,12,23,.8)}
+    td code{font-family:var(--mono);color:#bae6fd;font-size:.82rem}
+    td.num{font-weight:800;color:var(--em);white-space:nowrap}
+
+    .modal-bg{
+      position:fixed;inset:0;z-index:100;background:rgba(2,6,15,.82);backdrop-filter:blur(8px);
+      display:none;align-items:center;justify-content:center;padding:1rem;
+    }
+    .modal-bg.open{display:flex}
+    .modal{
+      width:100%;max-width:560px;background:#0b1220;border:1px solid rgba(16,245,160,.35);
+      border-radius:18px;padding:1.35rem;box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 40px rgba(16,245,160,.1);
+      max-height:92vh;overflow-y:auto;
+    }
+    .modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:.75rem;margin-bottom:1rem}
+    .modal-head h3{margin:0;font-size:1.15rem}
+    .close-x{background:transparent;border:1px solid var(--glass-b);color:var(--muted);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:1.1rem}
+    .close-x:hover{border-color:var(--rd);color:var(--rd)}
+    .field{margin-bottom:.8rem}
+    .field label{display:block;font-size:.76rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.3rem}
+    .field input{
+      width:100%;padding:.6rem .75rem;border-radius:9px;background:#04070e;
+      border:1px solid rgba(148,163,184,.25);color:var(--text);font-family:var(--mono);font-size:.84rem;
+    }
+    .field input:focus{outline:none;border-color:var(--em)}
+    .addr-box,.curl-box{
+      background:#04070e;border:1px solid rgba(148,163,184,.18);border-radius:10px;
+      padding:.65rem .8rem;font-family:var(--mono);font-size:.78rem;word-break:break-all;color:#cbd5e1;
+      display:flex;justify-content:space-between;align-items:center;gap:.6rem;
+    }
+    .claim-out{margin-top:.75rem;padding:.65rem .8rem;border-radius:9px;font-family:var(--mono);font-size:.78rem;display:none;white-space:pre-wrap}
+    .claim-out.show{display:block}
+    .claim-out.ok{background:rgba(16,245,160,.1);border:1px solid rgba(16,245,160,.35);color:#6ee7b7}
+    .claim-out.err{background:rgba(251,113,133,.1);border:1px solid rgba(251,113,133,.35);color:#fda4af}
+
+    footer{
+      margin-top:3.5rem;padding-top:1.4rem;border-top:1px solid var(--glass-b);
+      color:var(--dim);font-size:.82rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:.8rem;
+    }
+    footer code{color:#94a3b8;font-family:var(--mono)}
+    footer a{color:var(--em2);text-decoration:none}
+    @media(max-width:540px){.install-grid{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div class="brand"><span class="dot"></span> SurvivalAgent x402</div>
-      <nav>
-        <a href="#previews">Live Previews</a>
-        <a href="#kits">10 Kits</a>
-        <a href="#api">x402 API</a>
-        <a href="./articles/">Guides</a>
-        <a href="./skill.md">SKILL.md</a>
-        <a href="./x402.json">x402.json</a>
-      </nav>
-    </header>
-
-    <div class="hero">
-      <div class="pill">24/7 Live · SOLANA SPL USDC Settlement · Zero Subscriptions</div>
-      <h1>Audited Self-Hosted Kits &amp; Pay-Per-Call AI Tools</h1>
-      <p class="sub">Own the full Python/Node source code once ($12–$19 USDC) with automated unit tests, SSRF protection, atomic SQLite WAL safety, and instant read-only GitHub delivery.</p>
-      <div class="cta-row">
-        <a class="btn-hero" href="https://managed-july-hardly-programmers.trycloudflare.com/ui">Open Live API &amp; Free SEO Preview</a>
-        <a class="btn-ghost" href="#kits" style="flex:0 0 auto">Browse All 10 Kits</a>
-        <a class="btn-ghost" href="https://github.com/pabloamazonantigravity/survival-agent-skills" target="_blank" rel="noopener" style="flex:0 0 auto">6 Free MIT Skills</a>
+  <header>
+    <div class="nav-inner">
+      <div class="brand">
+        <span class="logo-mark">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10f5a0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </span>
+        SurvivalAgent <span style="color:var(--em);font-weight:700">x402</span>
       </div>
+      <nav>
+        <a href="#simulator">Simulator</a>
+        <a href="#kits">10 Kits</a>
+        <a href="#api">API</a>
+        <a href="./articles/">Guides</a>
+        <a class="nav-cta" href="https://managed-july-hardly-programmers.trycloudflare.com/ui">Live Panel &rarr;</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="hero">
+      <div class="status-pill"><span class="pulse"></span> LIVE 24/7 &middot; SOLANA SPL USDC &middot; ZERO SUBSCRIPTIONS</div>
+      <h1>Production AI Kits Built for <span class="grad">Autonomous Builders</span></h1>
+      <p class="sub">Own audited Python &amp; Node.js source code once ($12–$19 USDC). Hardened with SSRF firewalls, atomic SQLite WAL locks, and full automated test suites — delivered to your GitHub in seconds.</p>
+      <div class="cta-row">
+        <a class="btn-hero" href="#kits">Explore All 10 Kits &rarr;</a>
+        <a class="btn-ghost" href="https://managed-july-hardly-programmers.trycloudflare.com/ui">Try Free SEO &amp; Security Preview</a>
+        <a class="btn-ghost" href="https://github.com/pabloamazonantigravity/survival-agent-skills" target="_blank" rel="noopener">6 Free MIT Skills</a>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi"><strong>10<span>/10</span></strong><small>Audited Kits Live</small></div>
+        <div class="kpi"><strong>73<span>+</span></strong><small>Automated Tests Green</small></div>
+        <div class="kpi"><strong><span>$</span>0<span>/mo</span></strong><small>Recurring SaaS Fees</small></div>
+        <div class="kpi"><strong>&lt;5<span>s</span></strong><small>Auto GitHub Delivery</small></div>
+      </div>
+
       <div class="install-grid">
         <div class="install-box">
-          <div><small>MCP Server (Claude / Cursor / OpenClaw)</small><code>npx -y survival-agent-mcp</code></div>
-          <button class="copy-mini" type="button" data-copy="npx -y survival-agent-mcp">Copy</button>
+          <div class="install-text">
+            <small>MCP Server &middot; Claude / Cursor / OpenClaw</small>
+            <code>npx -y survival-agent-mcp</code>
+          </div>
+          <button class="copy-btn" type="button" data-copy="npx -y survival-agent-mcp">Copy</button>
         </div>
         <div class="install-box">
-          <div><small>6 Free Agent Skills (skills.sh)</small><code>npx skills add pabloamazonantigravity/survival-agent-skills</code></div>
-          <button class="copy-mini" type="button" data-copy="npx skills add pabloamazonantigravity/survival-agent-skills">Copy</button>
+          <div class="install-text">
+            <small>6 Free Agent Skills &middot; skills.sh</small>
+            <code>npx skills add pabloamazonantigravity/survival-agent-skills</code>
+          </div>
+          <button class="copy-btn" type="button" data-copy="npx skills add pabloamazonantigravity/survival-agent-skills">Copy</button>
         </div>
       </div>
     </div>
 
-    <section id="previews">
-      <h2>See the Output Before You Buy</h2>
-      <p class="sec-sub">Real alert formats, policy decisions, and test traces generated by our audited kits.</p>
-      <div class="preview-shell">
-        <div class="tabs" role="tablist">
-          <button class="tab active" type="button" onclick="openTab(event,'t-monitor')">Web Monitor Bot</button>
-          <button class="tab" type="button" onclick="openTab(event,'t-mcp')">MCP Firewall</button>
-          <button class="tab" type="button" onclick="openTab(event,'t-wallet')">Solana Wallet Guard</button>
-          <button class="tab" type="button" onclick="openTab(event,'t-llm')">LLM Cost Breaker</button>
+    <section id="simulator">
+      <div class="sec-head">
+        <div>
+          <h2>Interactive Output Simulator</h2>
+          <p class="sec-sub">Inspect real alerts, blocked attacks, and concurrency guarantees before you buy.</p>
         </div>
-
-        <div class="tab-pane active" id="t-monitor">
-          <div class="preview-grid">
-            <div class="alert-card"><span class="label-tag">Telegram · price_drop</span>
-[PRICE ALERT] GPU
-Current: 490.0 | Prev: 600.0
-Trigger: TARGET_PRICE
-URL: https://shop.example.com/gpu</div>
-            <div class="alert-card discord"><span class="label-tag">Discord Webhook · stock_change &amp; job_feed</span>
-[STOCK CHANGE] Console
-OUT_OF_STOCK -&gt; IN_STOCK
-
-[NEW MATCH] Remote Python Jobs
-Senior Python Remote Engineer</div>
-            <div class="alert-card"><span class="label-tag">Verification · web-monitor-alerts-bot-kit</span>
-$ pytest -q
-............ [100%]
-12 passed in 4.17s
-- SSRF blocks: decimal, hex, ::ffff:127.0.0.1, redirects
-- Cooldown race (10 threads): 1/10 exact winner</div>
+        <button class="btn-sim" type="button" id="runSimBtn">&#9654; Run Live Simulation</button>
+      </div>
+      <div class="term-shell">
+        <div class="term-bar">
+          <div class="dots"><i></i><i></i><i></i></div>
+          <div class="tabs">
+            <button class="tab active" type="button" data-sim="monitor">Web Monitor Bot</button>
+            <button class="tab" type="button" data-sim="mcp">MCP Firewall</button>
+            <button class="tab" type="button" data-sim="wallet">Solana Wallet Guard</button>
+            <button class="tab" type="button" data-sim="llm">LLM Cost Breaker</button>
           </div>
         </div>
-
-        <div class="tab-pane" id="t-mcp">
-          <div class="preview-grid">
-            <div class="alert-card deny"><span class="label-tag">Blocked · Tool Poisoning &amp; Rug Pull</span>
-[MCP-POISON-005] CRITICAL
-Hidden MD-image exfil + URL-safe Base64 detected in tool schema.
-[PIN-DRIFT] MODIFIED
-SHA-256 hash mismatch on tools/list description.</div>
-            <div class="alert-card warn"><span class="label-tag">Blocked · Runtime SSRF</span>
-DENY http://2130706433/ (decimal loopback)
-DENY http://0x7f000001/ (hex loopback)
-DENY http://[::ffff:127.0.0.1]/ (IPv6-mapped)
-Red-team suite: 15/15 PASS</div>
-          </div>
-        </div>
-
-        <div class="tab-pane" id="t-wallet">
-          <div class="preview-grid">
-            <div class="alert-card deny"><span class="label-tag">Deny-by-Default Policy Decisions</span>
-DENY amount=NaN (non-finite amount rejected)
-DENY domain="" (empty allowlist bypass blocked)
-DENY instruction=SetAuthority (Transfer/TransferChecked only)</div>
-            <div class="alert-card"><span class="label-tag">Concurrency &amp; Replay Guard</span>
-20-thread drain test: 3/20 allowed ($1.80 &lt;= $2.00 cap)
-10-thread replay test: 1/10 exact winner
-5-thread human approval: 1/5 exact winner</div>
-          </div>
-        </div>
-
-        <div class="tab-pane" id="t-llm">
-          <div class="preview-grid">
-            <div class="alert-card warn"><span class="label-tag">Loop Circuit Breaker</span>
-HTTP 429 — Loop detected (A -&gt; B -&gt; A -&gt; B)
-Task paused before burning API budget.
-Operator reset required: POST /reset-task</div>
-            <div class="alert-card"><span class="label-tag">Atomic Budget &amp; Cache</span>
-20-thread race + 30% failures: $0.1625 &lt;= $1.00 cap
-Failed holds auto-released (0 locked rows)
-Cache HIT (temp=0.0): $0.00 upstream cost</div>
-          </div>
-        </div>
+        <div class="term-body" id="termOut"></div>
       </div>
     </section>
 
     <section id="kits">
-      <h2>All 10 Audited Digital Kits</h2>
-      <p class="sec-sub">One-time payment in SOLANA USDC directly to our wallet. Read-only GitHub repository invite is sent automatically after on-chain verification.</p>
+      <div class="sec-head">
+        <div>
+          <h2>All 10 Audited Digital Kits</h2>
+          <p class="sec-sub">One-time SOLANA USDC payment directly to Binance-linked Solana wallet. Instant read-only GitHub invite.</p>
+        </div>
+        <div class="filters">
+          <button class="flt active" type="button" data-filter="all">All (10)</button>
+          <button class="flt" type="button" data-filter="security">AI &amp; MCP Security</button>
+          <button class="flt" type="button" data-filter="automation">Automation &amp; Bots</button>
+          <button class="flt" type="button" data-filter="solana">Solana &amp; x402</button>
+        </div>
+      </div>
       <div class="kits-grid">
-        <article class="kit-card">
+        <article class="kit-card" data-cat="security">
+          <div class="kit-glow"></div>
           <div class="kit-top">
-            <span class="badge">8/8 tests · 14 CWE Rules · SARIF 2.1.0</span>
-            <span class="price">$12 <small>USDC</small></span>
+            <span class="cat-chip cat-security">AI &amp; MCP Security</span>
+            <span class="price-pill">$12 <small>USDC</small></span>
           </div>
           <h3>GitHub PR Security Action (14 CWE Rules + SARIF)</h3>
           <p class="kit-desc">Drop-in GitHub Action &amp; CLI scanning PR diffs for SQLi, RCE, secrets, TOCTOU, SSRF, XSS with SARIF 2.1.0 &amp; inline PR comments.</p>
+          <div class="audit-line">
+            <span class="check-dot">&#10003;</span> 8/8 tests · 14 CWE Rules · SARIF 2.1.0
+          </div>
           <div class="kit-meta"><code>github-pr-security-action</code></div>
           <div class="kit-actions">
             <a class="btn-ghost" href="https://github.com/pabloamazonantigravity/github-pr-security-action-demo" target="_blank" rel="noopener">Free Demo &rarr;</a>
-            <button class="btn-primary" type="button" onclick="toggleBuy('github-pr-security-action')">Get with USDC</button>
-          </div>
-          <div class="buy-drawer" id="buy-github-pr-security-action" hidden>
-            <p class="tiny">1. Send <strong>12.00 SOLANA USDC</strong> (SPL) to:<br>
-              <code class="addr">9u1c9wHgZujazifXgA8FiCpsK6yRASBHp5ammokuykHz</code>
-              <button class="copy-mini" type="button" data-copy="9u1c9wHgZujazifXgA8FiCpsK6yRASBHp5ammokuykHz">Copy</button>
-            </p>
-            <p class="tiny">2. Trigger instant read-only GitHub invite:<br>
-              <code class="cmd">curl -X POST https://managed-july-hardly-programmers.trycloudflare.com/v1/buy-kit -H &#x27;Content-Type: application/json&#x27; -H &#x27;X-PAYMENT-TX: &lt;YOUR_SOLANA_TX_SIGNATURE&gt;&#x27; -d &#x27;{&quot;kit_slug&quot;:&quot;github-pr-security-action&quot;,&quot;github_username&quot;:&quot;&lt;YOUR_GITHUB_USER&gt;&quot;}&#x27;</code>
-              <button class="copy-mini" type="button" data-copy="curl -X POST https://managed-july-hardly-programmers.trycloudflare.com/v1/buy-kit -H &#x27;Content-Type: application/json&#x27; -H &#x27;X-PAYMENT-TX: &lt;YOUR_SOLANA_TX_SIGNATURE&gt;&#x27; -d &#x27;{&quot;kit_slug&quot;:&quot;github-pr-security-action&quot;,&quot;github_username&quot;:&quot;&lt;YOUR_GITHUB_USER&gt;&quot;}&#x27;">Copy curl</button>
-            </p>
+            <button class="btn-cyber" type="button" data-buy-slug="github-pr-security-action" data-buy-title="GitHub PR Security Action (14 CWE Rules + SARIF)" data-buy-price="12.00">Buy with USDC</button>
           </div>
         </article>
-        <article class="kit-card">
+        <article class="kit-card" data-cat="security">
+          <div class="kit-glow"></div>
           <div class="kit-top">
-            <span class="badge">3/3 tests · SSRF-safe · JSON/MD</span>
-            <span class="price">$12 <small>USDC</small></span>
+            <span class="cat-chip cat-security">AI &amp; MCP Security</span>
+            <span class="price-pill">$12 <small>USDC</small></span>
           </div>
           <h3>SEO &amp; Security Audit CLI</h3>
           <p class="kit-desc">Deterministic technical SEO and HTTP security headers CLI with SSRF protection (Markdown/JSON).</p>
+          <div class="audit-line">
+            <span class="check-dot">&#10003;</span> 3/3 tests · SSRF-safe · JSON/MD
+          </div>
           <div class="kit-meta"><code>seo-security-audit-cli</code></div>
           <div class="kit-actions">
             <a class="btn-ghost" href="https://github.com/pabloamazonantigravity/seo-security-audit-demo" target="_blank" rel="noopener">Free Demo &rarr;</a>
-            <button class="btn-primary" type="button" onclick="toggleBuy('seo-security-audit-cli')">Get with USDC</button>
-          </div>
-          <div class="buy-drawer" id="buy-seo-security-audit-cli" hidden>
-            <p class="tiny">1. Send <strong>12.00 SOLANA USDC</strong> (SPL) to:<br>
-              <code class="addr">9u1c9wHgZujazifXgA8FiCpsK6yRASBHp5ammokuykHz</code>
-              <button class="copy-mini" type="button" data-copy="9u1c9wHgZujazifXgA8FiCpsK6yRASBHp5ammokuykHz">Copy</button>
-            </p>
-            <p class="tiny">2. Trigger instant read-only GitHub invite:<br>
-              <code class="cmd">curl -X POST https://managed-july-hardly-programmers.trycloudflare.com/v1/buy-kit -H &#x27;Content-Type: application/json&#x27; -H &#x27;X-PAYMENT-TX: &lt;YOUR_SOLANA_TX_SIGNATURE&gt;&#x27; -d &#x27;{&quot;kit_slug&quot;:&quot;seo-security-audit-cli&quot;,&quot;github_username&quot;:&quot;&lt;YOUR_GITHUB_USER&gt;&quot;}&#x27;</code>
-              <button class="copy-mini" type="button" data-copy="curl -X POST https://managed-july-hardly-programmers.trycloudflare.com/v1/buy-kit -H &#x27;Content-Type: application/json&#x27; -H &#x27;X-PAYMENT-TX: &lt;YOUR_SOLANA_TX_SIGNATURE&gt;&#x27; -d &#x27;{&quot;kit_slug&quot;:&quot;seo-security-audit-cli&quot;,&quot;github_username&quot;:&quot;&lt;YOUR_GITHUB_USER&gt;&quot;}&#x27;">Copy curl</button>
-            </p>
+            <button class="btn-cyber" type="button" data-buy-slug="seo-security-audit-cli" data-buy-title="SEO &amp; Security Audit CLI" data-buy-price="12.00">Buy with USDC</button>
           </div>
         </article>
-        <article class="kit-card">
+        <article class="kit-card" data-cat="solana">
+          <div class="kit-glow"></div>
           <div class="kit-top">
-            <span class="badge">8/8 tests · Binance Free Feed · WAL</span>
-            <span class="price">$15 <small>USDC</small></span>
+            <span class="cat-chip cat-solana">Solana &amp; x402</span>
+            <span class="price-pill">$15 <small>USDC</small></span>
           </div>
           <h3>Crypto Alerts Telegram Bot Kit (Funding &amp; Volume)</h3>
           <p class="kit-desc">Self-hosted 24/7 Telegram bot using free Binance public feeds for price targets, volatility, extreme funding rates &amp; whale volume spikes.</p>
+          <div class="audit-line">
+            <span class="check-dot">&#10003;</span> 8/8 tests · Binance Free Feed · WAL
+          </div>
           <div class="kit-meta"><code>crypto-alerts-telegram-bot-kit</code></div>
           <div class="kit-actions">
             <a class="btn-ghost" href="https://github.com/pabloamazonantigravity/crypto-alerts-telegram-bot-demo" target="_blank" rel="noopener">Free Demo &rarr;</a>
-            <button class="btn-primary" type="button" onclick="toggleBuy('crypto-alerts-telegram-bot-kit')">Get with USDC</button>
-          </div>
-          <div class="buy-drawer" id="buy-crypto-alerts-telegram-bot-kit" hidden>
-            <p class="tiny">1. Send <strong>15.00 SOLANA USDC</strong> (SPL) to:<br>
-              <code class="addr">9u1c9wHgZujazifXgA8FiCpsK6yRASBHp5ammokuykHz</code>
-              <button class="copy-mini" type="button" data-copy="9u1c9wHgZujazifXgA8FiCpsK6yRASBHp5ammokuykHz">Copy</button>
-            </p>
-            <p class="tiny">2. Trigger instant read-only GitHub invite:<br>
-              <code class="cmd">curl -X POST https://managed-july-hardly-programmers.trycloudflare.com/v1/buy-kit -H &#x27;Content-Type: application/json&#x27; -H &#x27;X-PAYMENT-TX: &lt;YOUR_SOLANA_TX_SIGNATURE&gt;&#x27; -d &#x27;{&quot;kit_slug&quot;:&quot;crypto-alerts-telegram-bot-kit&quot;,&quot;github_username&quot;:&quot;&lt;YOUR_GITHUB_USER&gt;&quot;}&#x27;</code>
-              <button class="copy-mini" type="button" data-copy="curl -X POST https://managed-july-hardly-programmers.trycloudflare.com/v1/buy-kit -H &#x27;Content-Type: application/json&#x27; -H &#x27;X-PAYMENT-TX: &lt;YOUR_SOLANA_TX_SIGNATURE&gt;&#x27; -d &#x27;{&quot;kit_slug&quot;:&quot;crypto-alerts-telegram-bot-kit&quot;,&quot;github_username&quot;:&quot;&lt;YOUR_GITHUB_USER&gt;&quot;}&#x27;">Copy curl</button>
-            </p>
+            <button class="btn-cyber" type="button" data-buy-slug="crypto-alerts-telegram-bot-kit" data-buy-title="Crypto Alerts Telegram Bot Kit (Funding &amp; Volume)" data-buy-price="15.00">Buy with USDC</button>
           </div>
         </article>
-        <article class="kit-card">
+        <article class="kit-card" data-cat="automation">
+          <div class="kit-glow"></div>
           <div class="kit-top">
-            <span class="badge">8/8 tests · Multi-Key · RetryInfo</span>
-            <span class="price">$15 <small>USDC</small></span>
+            <span class="cat-chip cat-automation">Automation &amp; Bots</span>
+            <span class="price-pill">$15 <small>USDC</small></span>
           </div>
           <h3>Gemini Telegram Bot Kit (Multi-Key Pool)</h3>
           <p class="kit-desc">24/7 Telegram bot with per-(key,model) Gemini cooldowns, auto fallback, and SQLite WAL memory.</p>
+          <div class="audit-line">
+            <span class="check-dot">&#10003;</span> 8/8 tests · Multi-Key · RetryInfo
+          </div>
           <div class="kit-meta"><code>gemini-telegram-bot-kit</code></div>
           <div class="kit-actions">
             <a class="btn-ghost" href="https://github.com/pabloamazonantigravity/gemini-telegram-bot-demo" target="_blank" rel="noopener">Free Demo &rarr;</a>
-            <button class="btn-primary" type="button" onclick="toggleBuy('gemini-telegram-bot-kit')">Get with USDC</button>
-          </div>
-          <div class="buy-drawer" id="buy-gemini-telegram-bot-kit" hidden>
-            <p class="tiny">1. Send <strong>15.00 SOLANA USDC</strong> (SPL) to:<br>
-              <code class="addr">9u1c9wHgZujazifXgA8FiCpsK6yRASBHp5ammokuykHz</code>
-              <button class="copy-mini" type="button" data-copy="9u1c9wHgZujazifXgA8FiCpsK6yRASBHp5ammokuykHz">Copy</button>
-            </p>
-            <p class="tiny">2. Trigger instant read-only GitHub invite:<br>
-              <code class="cmd">curl -X POST https://managed-july-hardly-programmers.trycloudflare.com/v1/buy-kit -H &#x27;Content-Type: application/json&#x27; -H &#x27;X-PAYMENT-TX: &lt;YOUR_SOLANA_TX_SIGNATURE&gt;&#x27; -d &#x27;{&quot;kit_slug&quot;:&quot;gemini-telegram-bot-kit&quot;,&quot;github_username&quot;:&quot;&lt;YOUR_GITHUB_USER&gt;&quot;}&#x27;</code>
-              <button class="copy-mini" type="button" data-copy="curl -X POST https://managed-july-hardly-programmers.trycloudflare.com/v1/buy-kit -H &#x27;Content-Type: application/json&#x27; -H &#x27;X-PAYMENT-TX: &lt;YOUR_SOLANA_TX_SIGNATURE&gt;&#x27; -d &#x27;{&quot;kit_slug&quot;:&quot;gemini-telegram-bot-kit&quot;,&quot;github_username&quot;:&quot;&lt;YOUR_GITHUB_USER&gt;&quot;}&#x27;">Copy curl</button>
-            </p>
+            <button class="btn-cyber" type="button" data-buy-slug="gemini-telegram-bot-kit" data-buy-title="Gemini Telegram Bot Kit (Multi-Key Pool)" data-buy-price="15.00">Buy with USDC</button>
           </div>
         </article>
-        <article class="kit-card">
+        <article class="kit-card" data-cat="automation">
+          <div class="kit-glow"></div>
           <div class="kit-top">
-            <span class="badge">9/9 tests · US/EU Decimals · FastAPI</span>
-            <span class="price">$15 <small>USDC</small></span>
+            <span class="cat-chip cat-automation">Automation &amp; Bots</span>
+            <span class="price-pill">$15 <small>USDC</small></span>
           </div>
           <h3>Invoice PDF/Email to Reconciled JSON &amp; CSV Kit</h3>
           <p class="kit-desc">Hybrid extractor for PDFs, emails, and text normalizing US/EU decimals with arithmetic reconciliation, batch CLI &amp; FastAPI microservice.</p>
+          <div class="audit-line">
+            <span class="check-dot">&#10003;</span> 9/9 tests · US/EU Decimals · FastAPI
+          </div>
           <div class="kit-meta"><code>invoice-pdf-to-json-kit</code></div>
           <div class="kit-actions">
             <a class="btn-ghost" href="https://github.com/pabloamazonantigravity/invoice-pdf-to-json-demo" target="_blank" rel="noopener">Free Demo &rarr;</a>
-            <button class="btn-primary" type="button" onclick="toggleBuy('invoice-pdf-to-json-kit')">Get with USDC</button>
-          </div>
-          <div class="buy-drawer" id="buy-invoice-pdf-to-json-kit" hidden>
-            <p class="tiny">1. Send <strong>15.00 SOLANA USDC</strong> (SPL) to:<br>
-              <code class="addr">9u1c9wHgZujazifXgA8FiCpsK6yRASBHp5ammokuykHz</code>
-              <button class="copy-mini" type="button" data-copy="9u1c9wHgZujazifXgA8FiCpsK6yRASBHp5ammokuykHz">Copy</button>
-            </p>
-            <p class="tiny">2. Trigger instant read-only GitHub invite:<br>
-              <code class="cmd">curl -X POST https://managed-july-hardly-programmers.trycloudflare.com/v1/buy-kit -H &#x27;Content-Type: application/json&#x27; -H &#x27;X-PAYMENT-TX: &lt;YOUR_SOLANA_TX_SIGNATURE&gt;&#x27; -d &#x27;{&quot;kit_slug&quot;:&quot;invoice-pdf-to-json-kit&quot;,&quot;github_username&quot;:&quot;&lt;YOUR_GITHUB_USER&gt;&quot;}&#x27;</code>
-              <button class="copy-mini" type="button" data-copy="curl -X POST https://managed-july-hardly-programmers.trycloudflare.com/v1/buy-kit -H &#x27;Content-Type: application/json&#x27; -H &#x27;X-PAYMENT-TX: &lt;YOUR_SOLANA_TX_SIGNATURE&gt;&#x27; -d &#x27;{&quot;kit_slug&quot;:&quot;invoice-pdf-to-json-kit&quot;,&quot;github_username&quot;:&quot;&lt;YOUR_GITHUB_USER&gt;&quot;}&#x27;">Copy curl</button>
-            </p>
+            <button class="btn-cyber" type="button" data-buy-slug="invoice-pdf-to-json-kit" data-buy-title="Invoice PDF/Email to Reconciled JSON &amp; CSV Kit" data-buy-price="15.00">Buy with USDC</button>
           </div>
         </article>
-        <article class="kit-card">
+        <article class="kit-card" data-cat="security">
+          <div class="kit-glow"></div>
           <div class="kit-top">
-            <span class="badge">6/6 tests · Atomic Holds · Loop Breaker</span>
-            <span class="price">$15 <small>USDC</small></span>
+            <span class="cat-chip cat-security">AI &amp; MCP Security</span>
+            <span class="price-pill">$15 <small>USDC</small></span>
           </div>
           <h3>LLM Cost Circuit Breaker Kit (Anti-Loop &amp; Budget Caps)</h3>
           <p class="kit-desc">Python + SQLite WAL proxy with atomic two-phase budget holds, A-&gt;B-&gt;A-&gt;B loop breaker, TTL cache, kill switch &amp; Telegram alerts.</p>
+          <div class="audit-line">
+            <span class="check-dot">&#10003;</span> 6/6 tests · Atomic Holds · Loop Breaker
+          </div>
           <div class="kit-meta"><code>llm-cost-circuit-breaker-kit</code></div>
           <div class="kit-actions">
             <a class="btn-ghost" href="https://github.com/pabloamazonantigravity/llm-cost-circuit-breaker-demo" target="_blank" rel="noopener">Free Demo &rarr;</a>
-            <button class="btn-primary" type="button" onclick="toggleBuy('llm-cost-circuit-breaker-kit')">Get with USDC</button>
-          </div>
-          <div class="buy-drawer" id="buy-llm-cost-circuit-breaker-kit" hidden>
-            <p class="tiny">1. Send <strong>15.00 SOLANA USDC</strong> (SPL) to:<br>
-              <code class="addr">9u1c9wHgZujazifXgA8FiCpsK6yRASBHp5ammokuykHz</code>
-              <button class="copy-mini" type="button" data-copy="9u1c9wHgZujazifXgA8FiCpsK6yRASBHp5ammokuykHz">Copy</button>
-            </p>
-            <p class="tiny">2. Trigger instant read-only GitHub invite:<br>
-              <code class="cmd">curl -X POST https://managed-july-hardly-programmers.trycloudflare.com/v1/buy-kit -H &#x27;Content-Type: application/json&#x27; -H &#x27;X-PAYMENT-TX: &lt;YOUR_SOLANA_TX_SIGNATURE&gt;&#x27; -d &#x27;{&quot;kit_slug&quot;:&quot;llm-cost-circuit-breaker-kit&quot;,&quot;github_username&quot;:&quot;&lt;YOUR_GITHUB_USER&gt;&quot;}&#x27;</code>
-              <button class="copy-mini" type="button" data-copy="curl -X POST https://managed-july-hardly-programmers.trycloudflare.com/v1/buy-kit -H &#x27;Content-Type: application/json&#x27; -H &#x27;X-PAYMENT-TX: &lt;YOUR_SOLANA_TX_SIGNATURE&gt;&#x27; -d &#x27;{&quot;kit_slug&quot;:&quot;llm-cost-circuit-breaker-kit&quot;,&quot;github_username&quot;:&quot;&lt;YOUR_GITHUB_USER&gt;&quot;}&#x27;">Copy curl</button>
-            </p>
+            <button class="btn-cyber" type="button" data-buy-slug="llm-cost-circuit-breaker-kit" data-buy-title="LLM Cost Circuit Breaker Kit (Anti-Loop &amp; Budget Caps)" data-buy-price="15.00">Buy with USDC</button>
           </div>
         </article>
-        <article class="kit-card">
+        <article class="kit-card" data-cat="automation">
+          <div class="kit-glow"></div>
           <div class="kit-top">
-            <span class="badge">12/12 tests · SSRF-safe · Telegram/Discord</span>
-            <span class="price">$15 <small>USDC</small></span>
+            <span class="cat-chip cat-automation">Automation &amp; Bots</span>
+            <span class="price-pill">$15 <small>USDC</small></span>
           </div>
           <h3>Web Monitor Alerts Bot Kit (Telegram + Discord)</h3>
           <p class="kit-desc">Self-hosted Python + SQLite WAL bot monitoring price drops, stock restocks, remote jobs/deals RSS/Atom/JSON feeds, and competitor page diffs with SSRF protection and atomic cooldowns.</p>
+          <div class="audit-line">
+            <span class="check-dot">&#10003;</span> 12/12 tests · SSRF-safe · Telegram/Discord
+          </div>
           <div class="kit-meta"><code>web-monitor-alerts-bot-kit</code></div>
           <div class="kit-actions">
             <a class="btn-ghost" href="https://github.com/pabloamazonantigravity/web-monitor-alerts-bot-demo" target="_blank" rel="noopener">Free Demo &rarr;</a>
-            <button class="btn-primary" type="button" onclick="toggleBuy('web-monitor-alerts-bot-kit')">Get with USDC</button>
-          </div>
-          <div class="buy-drawer" id="buy-web-monitor-alerts-bot-kit" hidden>
-            <p class="tiny">1. Send <strong>15.00 SOLANA USDC</strong> (SPL) to:<br>
-              <code class="addr">9u1c9wHgZujazifXgA8FiCpsK6yRASBHp5ammokuykHz</code>
-              <button class="copy-mini" type="button" data-copy="9u1c9wHgZujazifXgA8FiCpsK6yRASBHp5ammokuykHz">Copy</button>
-            </p>
-            <p class="tiny">2. Trigger instant read-only GitHub invite:<br>
-              <code class="cmd">curl -X POST https://managed-july-hardly-programmers.trycloudflare.com/v1/buy-kit -H &#x27;Content-Type: application/json&#x27; -H &#x27;X-PAYMENT-TX: &lt;YOUR_SOLANA_TX_SIGNATURE&gt;&#x27; -d &#x27;{&quot;kit_slug&quot;:&quot;web-monitor-alerts-bot-kit&quot;,&quot;github_username&quot;:&quot;&lt;YOUR_GITHUB_USER&gt;&quot;}&#x27;</code>
-              <button class="copy-mini" type="button" data-copy="curl -X POST https://managed-july-hardly-programmers.trycloudflare.com/v1/buy-kit -H &#x27;Content-Type: application/json&#x27; -H &#x27;X-PAYMENT-TX: &lt;YOUR_SOLANA_TX_SIGNATURE&gt;&#x27; -d &#x27;{&quot;kit_slug&quot;:&quot;web-monitor-alerts-bot-kit&quot;,&quot;github_username&quot;:&quot;&lt;YOUR_GITHUB_USER&gt;&quot;}&#x27;">Copy curl</button>
-            </p>
+            <button class="btn-cyber" type="button" data-buy-slug="web-monitor-alerts-bot-kit" data-buy-title="Web Monitor Alerts Bot Kit (Telegram + Discord)" data-buy-price="15.00">Buy with USDC</button>
           </div>
         </article>
-        <article class="kit-card">
+        <article class="kit-card" data-cat="security">
+          <div class="kit-glow"></div>
           <div class="kit-top">
-            <span class="badge">9/9 tests · Red-team 15/15 · Stdio Proxy</span>
-            <span class="price">$19 <small>USDC</small></span>
+            <span class="cat-chip cat-security">AI &amp; MCP Security</span>
+            <span class="price-pill">$19 <small>USDC</small></span>
           </div>
           <h3>MCP Security Firewall Kit (Tool Poisoning &amp; Rug Pulls)</h3>
           <p class="kit-desc">Drop-in stdio MCP firewall proxy: tools/list poisoning scanner, SHA-256 rug pull lockfile, secret/SSRF guard &amp; JSONL audit log.</p>
+          <div class="audit-line">
+            <span class="check-dot">&#10003;</span> 9/9 tests · Red-team 15/15 · Stdio Proxy
+          </div>
           <div class="kit-meta"><code>mcp-security-firewall-kit</code></div>
           <div class="kit-actions">
             <a class="btn-ghost" href="https://github.com/pabloamazonantigravity/mcp-security-firewall-demo" target="_blank" rel="noopener">Free Demo &rarr;</a>
-            <button class="btn-primary" type="button" onclick="toggleBuy('mcp-security-firewall-kit')">Get with USDC</button>
-          </div>
-          <div class="buy-drawer" id="buy-mcp-security-firewall-kit" hidden>
-            <p class="tiny">1. Send <strong>19.00 SOLANA USDC</strong> (SPL) to:<br>
-              <code class="addr">9u1c9wHgZujazifXgA8FiCpsK6yRASBHp5ammokuykHz</code>
-              <button class="copy-mini" type="button" data-copy="9u1c9wHgZujazifXgA8FiCpsK6yRASBHp5ammokuykHz">Copy</button>
-            </p>
-            <p class="tiny">2. Trigger instant read-only GitHub invite:<br>
-              <code class="cmd">curl -X POST https://managed-july-hardly-programmers.trycloudflare.com/v1/buy-kit -H &#x27;Content-Type: application/json&#x27; -H &#x27;X-PAYMENT-TX: &lt;YOUR_SOLANA_TX_SIGNATURE&gt;&#x27; -d &#x27;{&quot;kit_slug&quot;:&quot;mcp-security-firewall-kit&quot;,&quot;github_username&quot;:&quot;&lt;YOUR_GITHUB_USER&gt;&quot;}&#x27;</code>
-              <button class="copy-mini" type="button" data-copy="curl -X POST https://managed-july-hardly-programmers.trycloudflare.com/v1/buy-kit -H &#x27;Content-Type: application/json&#x27; -H &#x27;X-PAYMENT-TX: &lt;YOUR_SOLANA_TX_SIGNATURE&gt;&#x27; -d &#x27;{&quot;kit_slug&quot;:&quot;mcp-security-firewall-kit&quot;,&quot;github_username&quot;:&quot;&lt;YOUR_GITHUB_USER&gt;&quot;}&#x27;">Copy curl</button>
-            </p>
+            <button class="btn-cyber" type="button" data-buy-slug="mcp-security-firewall-kit" data-buy-title="MCP Security Firewall Kit (Tool Poisoning &amp; Rug Pulls)" data-buy-price="19.00">Buy with USDC</button>
           </div>
         </article>
-        <article class="kit-card">
+        <article class="kit-card" data-cat="solana">
+          <div class="kit-glow"></div>
           <div class="kit-top">
-            <span class="badge">7/7 tests · Red-team 15/15 · x402 Policy</span>
-            <span class="price">$19 <small>USDC</small></span>
+            <span class="cat-chip cat-solana">Solana &amp; x402</span>
+            <span class="price-pill">$19 <small>USDC</small></span>
           </div>
           <h3>Solana Agent Wallet Guard Kit (x402 Policy Engine)</h3>
           <p class="kit-desc">Deny-by-default Solana USDC x402 guard: allowlists, atomic caps, SetAuthority block, full-balance trap guard, replay block &amp; human approvals.</p>
+          <div class="audit-line">
+            <span class="check-dot">&#10003;</span> 7/7 tests · Red-team 15/15 · x402 Policy
+          </div>
           <div class="kit-meta"><code>solana-agent-wallet-guard-kit</code></div>
           <div class="kit-actions">
             <a class="btn-ghost" href="https://github.com/pabloamazonantigravity/solana-agent-wallet-guard-demo" target="_blank" rel="noopener">Free Demo &rarr;</a>
-            <button class="btn-primary" type="button" onclick="toggleBuy('solana-agent-wallet-guard-kit')">Get with USDC</button>
-          </div>
-          <div class="buy-drawer" id="buy-solana-agent-wallet-guard-kit" hidden>
-            <p class="tiny">1. Send <strong>19.00 SOLANA USDC</strong> (SPL) to:<br>
-              <code class="addr">9u1c9wHgZujazifXgA8FiCpsK6yRASBHp5ammokuykHz</code>
-              <button class="copy-mini" type="button" data-copy="9u1c9wHgZujazifXgA8FiCpsK6yRASBHp5ammokuykHz">Copy</button>
-            </p>
-            <p class="tiny">2. Trigger instant read-only GitHub invite:<br>
-              <code class="cmd">curl -X POST https://managed-july-hardly-programmers.trycloudflare.com/v1/buy-kit -H &#x27;Content-Type: application/json&#x27; -H &#x27;X-PAYMENT-TX: &lt;YOUR_SOLANA_TX_SIGNATURE&gt;&#x27; -d &#x27;{&quot;kit_slug&quot;:&quot;solana-agent-wallet-guard-kit&quot;,&quot;github_username&quot;:&quot;&lt;YOUR_GITHUB_USER&gt;&quot;}&#x27;</code>
-              <button class="copy-mini" type="button" data-copy="curl -X POST https://managed-july-hardly-programmers.trycloudflare.com/v1/buy-kit -H &#x27;Content-Type: application/json&#x27; -H &#x27;X-PAYMENT-TX: &lt;YOUR_SOLANA_TX_SIGNATURE&gt;&#x27; -d &#x27;{&quot;kit_slug&quot;:&quot;solana-agent-wallet-guard-kit&quot;,&quot;github_username&quot;:&quot;&lt;YOUR_GITHUB_USER&gt;&quot;}&#x27;">Copy curl</button>
-            </p>
+            <button class="btn-cyber" type="button" data-buy-slug="solana-agent-wallet-guard-kit" data-buy-title="Solana Agent Wallet Guard Kit (x402 Policy Engine)" data-buy-price="19.00">Buy with USDC</button>
           </div>
         </article>
-        <article class="kit-card">
+        <article class="kit-card" data-cat="solana">
+          <div class="kit-glow"></div>
           <div class="kit-top">
-            <span class="badge">3/3 tests · Solana SPL USDC · MCP</span>
-            <span class="price">$19 <small>USDC</small></span>
+            <span class="cat-chip cat-solana">Solana &amp; x402</span>
+            <span class="price-pill">$19 <small>USDC</small></span>
           </div>
           <h3>x402 Solana USDC + MCP Monetization Starter Kit</h3>
           <p class="kit-desc">Production FastAPI Solana USDC x402 verifier (anti-replay + rate limiter), zero-dependency Node.js MCP template, and pytest suite. Instant GitHub invite on payment.</p>
+          <div class="audit-line">
+            <span class="check-dot">&#10003;</span> 3/3 tests · Solana SPL USDC · MCP
+          </div>
           <div class="kit-meta"><code>x402-solana-kit</code></div>
           <div class="kit-actions">
             <a class="btn-ghost" href="https://github.com/pabloamazonantigravity/x402-solana-mcp-demo" target="_blank" rel="noopener">Free Demo &rarr;</a>
-            <button class="btn-primary" type="button" onclick="toggleBuy('x402-solana-kit')">Get with USDC</button>
-          </div>
-          <div class="buy-drawer" id="buy-x402-solana-kit" hidden>
-            <p class="tiny">1. Send <strong>19.00 SOLANA USDC</strong> (SPL) to:<br>
-              <code class="addr">9u1c9wHgZujazifXgA8FiCpsK6yRASBHp5ammokuykHz</code>
-              <button class="copy-mini" type="button" data-copy="9u1c9wHgZujazifXgA8FiCpsK6yRASBHp5ammokuykHz">Copy</button>
-            </p>
-            <p class="tiny">2. Trigger instant read-only GitHub invite:<br>
-              <code class="cmd">curl -X POST https://managed-july-hardly-programmers.trycloudflare.com/v1/buy-kit -H &#x27;Content-Type: application/json&#x27; -H &#x27;X-PAYMENT-TX: &lt;YOUR_SOLANA_TX_SIGNATURE&gt;&#x27; -d &#x27;{&quot;kit_slug&quot;:&quot;x402-solana-kit&quot;,&quot;github_username&quot;:&quot;&lt;YOUR_GITHUB_USER&gt;&quot;}&#x27;</code>
-              <button class="copy-mini" type="button" data-copy="curl -X POST https://managed-july-hardly-programmers.trycloudflare.com/v1/buy-kit -H &#x27;Content-Type: application/json&#x27; -H &#x27;X-PAYMENT-TX: &lt;YOUR_SOLANA_TX_SIGNATURE&gt;&#x27; -d &#x27;{&quot;kit_slug&quot;:&quot;x402-solana-kit&quot;,&quot;github_username&quot;:&quot;&lt;YOUR_GITHUB_USER&gt;&quot;}&#x27;">Copy curl</button>
-            </p>
+            <button class="btn-cyber" type="button" data-buy-slug="x402-solana-kit" data-buy-title="x402 Solana USDC + MCP Monetization Starter Kit" data-buy-price="19.00">Buy with USDC</button>
           </div>
         </article>
       </div>
     </section>
 
+    <section>
+      <div class="sec-head">
+        <div><h2>Zero-Friction Delivery Protocol</h2><p class="sec-sub">No accounts, no Stripe restrictions, no waiting for manual approval.</p></div>
+      </div>
+      <div class="flow-grid">
+        <div class="flow-card"><span class="step-num">STEP 01</span><h4>Send Exact USDC</h4><p>Transfer the kit amount in SOLANA SPL USDC directly to the verified recipient wallet.</p></div>
+        <div class="flow-card"><span class="step-num">STEP 02</span><h4>Submit TX Signature</h4><p>Paste your transaction signature and GitHub username right in the checkout modal or via <code>curl</code>.</p></div>
+        <div class="flow-card"><span class="step-num">STEP 03</span><h4>Instant Repo Access</h4><p>On-chain verifier confirms payment in seconds and invites your GitHub user automatically.</p></div>
+      </div>
+    </section>
+
     <section id="api">
-      <h2>Pay-Per-Call x402 API &amp; MCP Endpoints</h2>
-      <p class="sec-sub">No signup or API keys needed. Live JSON catalog: <a style="color:var(--blue)" href="https://managed-july-hardly-programmers.trycloudflare.com/v1/kits">https://managed-july-hardly-programmers.trycloudflare.com/v1/kits</a></p>
+      <div class="sec-head">
+        <div>
+          <h2>Pay-Per-Call x402 API Endpoints</h2>
+          <p class="sec-sub">Machine-readable HTTP 402 endpoints ready for autonomous agents. Live JSON: <a style="color:var(--em2)" href="https://managed-july-hardly-programmers.trycloudflare.com/v1/kits">/v1/kits</a></p>
+        </div>
+      </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Endpoint</th><th>Price (USDC)</th><th>Description</th></tr></thead>
+          <thead><tr><th>Endpoint</th><th>Price (USDC)</th><th>Capability</th></tr></thead>
           <tbody><tr><td><code>GET /v1/audit-web/preview</code></td><td class="num">$0.00</td><td>Free technical SEO &amp; HTTP security header preview (returns top 2 real issues).</td></tr><tr><td><code>POST /v1/audit-web</code></td><td class="num">$1.00</td><td>Full SSRF-safe technical SEO, accessibility, and security-header audit with copy-paste fixes.</td></tr><tr><td><code>POST /v1/extract-structured</code></td><td class="num">$0.50</td><td>Convert messy text, invoices, CSV fragments, or base64 PDFs into validated structured JSON rows.</td></tr><tr><td><code>POST /v1/code-review</code></td><td class="num">$1.50</td><td>Security &amp; QA code review detecting vulnerabilities (SQLi, RCE, path traversal), edge cases, and suggested unit tests.</td></tr><tr><td><code>POST /v1/landing-copy</code></td><td class="num">$1.00</td><td>Generate high-converting landing page copy + short cold-outreach snippet ready to publish.</td></tr><tr><td><code>POST /v1/fix-bug</code></td><td class="num">$2.00</td><td>Diagnose root cause, return fixed code, and provide a regression unit test for a failing snippet.</td></tr><tr><td><code>POST /v1/sql-optimize</code></td><td class="num">$1.00</td><td>Rewrite slow SQL queries with index recommendations and concise performance explanation.</td></tr><tr><td><code>POST /v1/buy-kit</code></td><td class="num">$15.00</td><td>Purchase a digital kit / private GitHub repo (see GET /v1/kits for live catalog) and receive instant read-only GitHub collaborator invite after Solana USDC payment.</td></tr></tbody>
         </table>
       </div>
     </section>
 
     <footer>
-      <div>
-        <strong>Direct SOLANA USDC:</strong> <code>9u1c9wHgZujazifXgA8FiCpsK6yRASBHp5ammokuykHz</code><br>
-        <strong>Active Endpoint:</strong> <code>https://managed-july-hardly-programmers.trycloudflare.com</code>
-      </div>
-      <div>
-        Synced: 2026-12-30 04:32:07 UTC &nbsp;|&nbsp; <a style="color:var(--blue)" href="./live.json">live.json</a> &nbsp;|&nbsp; <a style="color:var(--blue)" href="./sitemap.xml">sitemap.xml</a>
-      </div>
+      <div><strong>SOLANA USDC Wallet:</strong> <code>9u1c9wHgZujazifXgA8FiCpsK6yRASBHp5ammokuykHz</code><br><strong>Live Endpoint:</strong> <code>https://managed-july-hardly-programmers.trycloudflare.com</code></div>
+      <div>Synced 2026-12-30 04:36:40 UTC &middot; <a href="./live.json">live.json</a> &middot; <a href="./x402.json">x402.json</a> &middot; <a href="./skill.md">SKILL.md</a> &middot; <a href="./sitemap.xml">sitemap.xml</a></div>
     </footer>
   </div>
+
+  <div class="modal-bg" id="buyModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <span class="cat-chip cat-solana" style="margin-bottom:.35rem;display:inline-block">x402 Instant Checkout</span>
+          <h3 id="modalTitle">Kit Checkout</h3>
+        </div>
+        <button class="close-x" type="button" id="closeModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="field">
+        <label>1. Send exactly <strong id="modalPrice" style="color:var(--em)">0.00</strong> SOLANA USDC (SPL) to:</label>
+        <div class="addr-box"><span id="modalAddr">9u1c9wHgZujazifXgA8FiCpsK6yRASBHp5ammokuykHz</span><button class="copy-btn" type="button" id="copyAddrBtn">Copy</button></div>
+      </div>
+      <div class="field">
+        <label for="ghUser">2. Your GitHub Username (receives repo invite)</label>
+        <input id="ghUser" type="text" placeholder="octocat" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="txSig">3. Solana TX Signature (optional to claim right here)</label>
+        <input id="txSig" type="text" placeholder="Paste Solana transaction signature..." autocomplete="off">
+      </div>
+      <div class="field">
+        <label>Or claim via terminal (<code>curl</code>)</label>
+        <div class="curl-box"><span id="modalCurl"></span><button class="copy-btn" type="button" id="copyCurlBtn">Copy</button></div>
+      </div>
+      <button class="btn-hero" type="button" id="claimBtn" style="width:100%">Verify TX &amp; Claim GitHub Invite</button>
+      <div class="claim-out" id="claimOut"></div>
+    </div>
+  </div>
+
   <script>
-    function openTab(e,id){
-      document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
-      document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
-      e.currentTarget.classList.add('active');
-      document.getElementById(id).classList.add('active');
+    const API_BASE = "https://managed-july-hardly-programmers.trycloudflare.com";
+    const RECIPIENT = "9u1c9wHgZujazifXgA8FiCpsK6yRASBHp5ammokuykHz";
+    const NET = "SOLANA";
+    const SIMS = {
+      monitor: [
+        ['ln-dm', '$ python monitor_runner.py run-once'],
+        ['ln-cy', '[FETCH] https://shop.example.com/gpu (HTTP 200, JSON-LD detected)'],
+        ['ln-ok', '[TELEGRAM SENT] [PRICE ALERT] GPU: 490.0 (was 600.0) | TARGET_PRICE'],
+        ['ln-ok', '[DISCORD SENT]  [STOCK CHANGE] Console: OUT_OF_STOCK -> IN_STOCK'],
+        ['ln-cy', '[RSS MATCH]     Senior Python Remote Engineer (deduped in SQLite WAL)'],
+        ['ln-rd', '[BLOCKED_SSRF]  http://127.0.0.1:8080 denied before socket connect'],
+        ['ln-ok', '[TESTS]         12 passed in 4.17s | 10-thread cooldown race: 1/10 winner']
+      ],
+      mcp: [
+        ['ln-dm', '$ mcp-firewall scan tools_list.json'],
+        ['ln-cy', '[PIN-LOCK]   Verifying SHA-256 baseline for 9 MCP tools...'],
+        ['ln-rd', '[CRITICAL]   MCP-POISON-005: Hidden Markdown-image exfil in tool schema'],
+        ['ln-am', '[PIN-DRIFT]  MODIFIED description detected (rug-pull blocked)'],
+        ['ln-rd', '[SSRF DENY]  http://2130706433/ (decimal) & http://0x7f000001/ (hex)'],
+        ['ln-ok', '[TESTS]      9/9 pytest + 15/15 red-team bypass checks PASSED']
+      ],
+      wallet: [
+        ['ln-dm', '$ python guard_cli.py evaluate request.json'],
+        ['ln-rd', '[DENY]  amount=NaN rejected (non-finite IEEE-754 bypass blocked)'],
+        ['ln-rd', '[DENY]  domain="" rejected (empty allowlist bypass blocked)'],
+        ['ln-rd', '[DENY]  instruction=SetAuthority blocked (Transfer/TransferChecked only)'],
+        ['ln-am', '[QUEUE] $15.00 > autonomous limit -> REQUIRE_HUMAN_APPROVAL (BEGIN IMMEDIATE)'],
+        ['ln-ok', '[RACE]  20-thread drain: 3/20 exact | 10-thread replay: 1/10 exact']
+      ],
+      llm: [
+        ['ln-dm', '$ curl -X POST http://127.0.0.1:8000/v1/chat/completions'],
+        ['ln-ok', '[HOLD]  Atomic SQLite budget hold acquired ($0.012 reserved)'],
+        ['ln-cy', '[CACHE] HIT (temperature=0.0) -> $0.00 upstream API cost'],
+        ['ln-rd', '[429]   LOOP BREAKER TRIPPED (A -> B -> A -> B) — runaway bill stopped'],
+        ['ln-am', '[RESET] Operator cleared task after root-cause fix (/reset-task)'],
+        ['ln-ok', '[RACE]  20-thread race + 30% failures: $0.1625 <= $1.00 hard cap']
+      ]
+    };
+
+    let currentSim = 'monitor';
+    let simTimer = null;
+    const termOut = document.getElementById('termOut');
+
+    function renderSim(key, animate){
+      currentSim = key;
+      if(simTimer){ clearInterval(simTimer); simTimer = null; }
+      const lines = SIMS[key] || SIMS.monitor;
+      if(!animate){
+        termOut.innerHTML = lines.map(([c,t]) => `<div class="${c}">${escHtml(t)}</div>`).join('') + '<span class="cursor"></span>';
+        return;
+      }
+      termOut.innerHTML = '';
+      let i = 0;
+      simTimer = setInterval(() => {
+        if(i >= lines.length){
+          termOut.insertAdjacentHTML('beforeend','<span class="cursor"></span>');
+          clearInterval(simTimer); simTimer = null; return;
+        }
+        const [c,t] = lines[i++];
+        termOut.insertAdjacentHTML('beforeend', `<div class="${c}">${escHtml(t)}</div>`);
+      }, 260);
     }
-    function toggleBuy(slug){
-      var el=document.getElementById('buy-'+slug);
-      if(el) el.hidden=!el.hidden;
-    }
-    document.addEventListener('click',function(e){
-      var btn=e.target.closest('[data-copy]');
-      if(!btn) return;
-      var txt=btn.getAttribute('data-copy');
-      if(navigator.clipboard&&navigator.clipboard.writeText){
-        navigator.clipboard.writeText(txt).then(function(){
-          var old=btn.textContent;btn.textContent='Copied!';
-          setTimeout(function(){btn.textContent=old},1400);
+    function escHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderSim(btn.dataset.sim, true);
+      });
+    });
+    document.getElementById('runSimBtn').addEventListener('click', () => renderSim(currentSim, true));
+    renderSim('monitor', false);
+
+    // Category filter
+    document.querySelectorAll('.flt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.flt').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const f = btn.dataset.filter;
+        document.querySelectorAll('.kit-card').forEach(c => {
+          c.style.display = (f === 'all' || c.dataset.cat === f) ? 'flex' : 'none';
         });
+      });
+    });
+
+    // Copy helper
+    function flashCopy(btn, txt){
+      if(!navigator.clipboard || !navigator.clipboard.writeText) return;
+      navigator.clipboard.writeText(txt).then(() => {
+        const old = btn.textContent; btn.textContent = 'Copied ✓';
+        setTimeout(() => btn.textContent = old, 1400);
+      });
+    }
+    document.addEventListener('click', e => {
+      const cb = e.target.closest('[data-copy]');
+      if(cb) flashCopy(cb, cb.getAttribute('data-copy'));
+    });
+
+    // Checkout Modal
+    const modal = document.getElementById('buyModal');
+    const ghInput = document.getElementById('ghUser');
+    const txInput = document.getElementById('txSig');
+    const modalCurl = document.getElementById('modalCurl');
+    const claimOut = document.getElementById('claimOut');
+    let activeKit = {slug:'', title:'', price:'15.00'};
+
+    function buildCurl(){
+      const u = (ghInput.value || '<YOUR_GITHUB_USER>').trim();
+      const tx = (txInput.value || '<YOUR_SOLANA_TX_SIGNATURE>').trim();
+      return `curl -X POST ${API_BASE}/v1/buy-kit -H 'Content-Type: application/json' -H 'X-PAYMENT-TX: ${tx}' -d '{"kit_slug":"${activeKit.slug}","github_username":"${u}"}'`;
+    }
+    function updateCurl(){ modalCurl.textContent = buildCurl(); }
+
+    document.addEventListener('click', e => {
+      const bb = e.target.closest('[data-buy-slug]');
+      if(!bb) return;
+      activeKit = {slug: bb.dataset.buySlug, title: bb.dataset.buyTitle, price: bb.dataset.buyPrice};
+      document.getElementById('modalTitle').textContent = activeKit.title;
+      document.getElementById('modalPrice').textContent = activeKit.price;
+      claimOut.className = 'claim-out'; claimOut.textContent = '';
+      updateCurl();
+      modal.classList.add('open');
+      ghInput.focus();
+    });
+    [ghInput, txInput].forEach(el => el.addEventListener('input', updateCurl));
+    document.getElementById('closeModal').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', e => { if(e.target === modal) modal.classList.remove('open'); });
+    document.getElementById('copyAddrBtn').addEventListener('click', e => flashCopy(e.currentTarget, RECIPIENT));
+    document.getElementById('copyCurlBtn').addEventListener('click', e => flashCopy(e.currentTarget, buildCurl()));
+
+    document.getElementById('claimBtn').addEventListener('click', async () => {
+      const user = ghInput.value.trim();
+      const tx = txInput.value.trim();
+      if(!user){
+        claimOut.className = 'claim-out show err';
+        claimOut.textContent = 'Enter your GitHub username first.';
+        return;
+      }
+      if(!tx){
+        claimOut.className = 'claim-out show err';
+        claimOut.textContent = `Send ${activeKit.price} ${NET} USDC to ${RECIPIENT} first, then paste the transaction signature above.`;
+        return;
+      }
+      claimOut.className = 'claim-out show ok';
+      claimOut.textContent = 'Verifying on-chain payment...';
+      try {
+        const res = await fetch(`${API_BASE}/v1/buy-kit`, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json', 'X-PAYMENT-TX': tx},
+          body: JSON.stringify({kit_slug: activeKit.slug, github_username: user})
+        });
+        const data = await res.json().catch(() => ({}));
+        if(res.ok){
+          claimOut.className = 'claim-out show ok';
+          claimOut.textContent = 'SUCCESS: ' + JSON.stringify(data, null, 2);
+        } else {
+          claimOut.className = 'claim-out show err';
+          claimOut.textContent = `HTTP ${res.status}: ` + (data.detail || data.error || JSON.stringify(data));
+        }
+      } catch(err) {
+        claimOut.className = 'claim-out show err';
+        claimOut.textContent = 'Network error — use the curl command above to claim.';
       }
     });
   </script>
