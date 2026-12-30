@@ -90,7 +90,7 @@
     .btn-sim{padding:.42rem .9rem;background:rgba(16,245,160,.12);border-color:rgba(16,245,160,.38);color:var(--em);font-size:.8rem}
     .btn-sim:hover{background:rgba(16,245,160,.22)}
 
-    .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.85rem;margin:0 auto 1.6rem;max-width:960px}
+    .kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.85rem;margin:0 auto 1.6rem;max-width:960px}
     .kpi{
       background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--glass-b);
       border-radius:14px;padding:1rem;text-align:center;
@@ -99,14 +99,15 @@
     .kpi strong span{color:var(--em)}
     .kpi small{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em}
 
-    .install-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:.85rem;max-width:960px;margin:0 auto;text-align:left}
+    .install-grid{display:grid;grid-template-columns:1fr;gap:.75rem;max-width:700px;margin:0 auto;text-align:left}
     .install-box{
       background:rgba(7,12,23,.9);border:1px solid var(--glass-b);border-radius:12px;
       padding:.75rem .95rem;display:flex;justify-content:space-between;align-items:center;gap:.75rem;
     }
     .install-text{min-width:0;flex:1}
     .install-text small{display:block;color:var(--dim);font-size:.69rem;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.15rem}
-    .install-text code{display:block;font-family:var(--mono);font-size:.82rem;color:#e2e8f0;white-space:nowrap;overflow-x:auto}
+    .install-text code{display:block;font-family:var(--mono);font-size:.82rem;color:#e2e8f0;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+    .install-text code::-webkit-scrollbar{display:none}
     .copy-btn{
       background:rgba(30,41,59,.85);border:1px solid rgba(148,163,184,.25);color:#e2e8f0;
       border-radius:8px;padding:.38rem .7rem;font-size:.75rem;font-weight:600;cursor:pointer;white-space:nowrap;transition:.15s;
@@ -219,6 +220,7 @@
     }
     footer code{color:#94a3b8;font-family:var(--mono)}
     footer a{color:var(--em2);text-decoration:none}
+    @media(max-width:680px){.kpi-grid{grid-template-columns:repeat(2,1fr)}}
     @media(max-width:540px){.install-grid{grid-template-columns:1fr}}
   </style>
 </head>
@@ -514,7 +516,7 @@
 
     <footer>
       <div><strong>SOLANA USDC Wallet:</strong> <code>9u1c9wHgZujazifXgA8FiCpsK6yRASBHp5ammokuykHz</code><br><strong>Live Endpoint:</strong> <code>https://managed-july-hardly-programmers.trycloudflare.com</code></div>
-      <div>Synced 2026-12-30 04:36:40 UTC &middot; <a href="./live.json">live.json</a> &middot; <a href="./x402.json">x402.json</a> &middot; <a href="./skill.md">SKILL.md</a> &middot; <a href="./sitemap.xml">sitemap.xml</a></div>
+      <div>Synced 2026-12-30 04:41:08 UTC &middot; <a href="./live.json">live.json</a> &middot; <a href="./x402.json">x402.json</a> &middot; <a href="./skill.md">SKILL.md</a> &middot; <a href="./sitemap.xml">sitemap.xml</a></div>
     </footer>
   </div>
 
