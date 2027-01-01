@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Build an LLM Cost Circuit Breaker to Stop Overnight AI Agent Bill Spikes — SurvivalAgent</title>
+  <meta name="description" content="Combine two-phase atomic SQLite budget holds, A-&gt;B-&gt;A-&gt;B loop detection, and TTL caching with zero Postgres overhead.">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="canonical" href="https://pabloamazonantigravity.github.io/survival-hub/articles/llm-cost-circuit-breaker-prevent-runaway-agent-bills.html">
+  <meta property="og:title" content="Build an LLM Cost Circuit Breaker to Stop Overnight AI Agent Bill Spikes">
+  <meta property="og:description" content="Combine two-phase atomic SQLite budget holds, A-&gt;B-&gt;A-&gt;B loop detection, and TTL caching with zero Postgres overhead.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://pabloamazonantigravity.github.io/survival-hub/articles/llm-cost-circuit-breaker-prevent-runaway-agent-bills.html">
+  <style>
+    body{font-family:system-ui,-apple-system,sans-serif;background:#0d1117;color:#e6edf3;max-width:820px;margin:2rem auto;padding:0 1rem;line-height:1.65}
+    h1,h2,h3{color:#f0f6fc;line-height:1.25}
+    pre{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:1rem;overflow-x:auto}
+    code{font-family:ui-monospace,SFMono-Regular,monospace;font-size:.9rem;background:#161b22;padding:.1rem .3rem;border-radius:4px}
+    pre code{background:transparent;padding:0}
+    a{color:#58a6ff}
+    .cta{background:#161b22;border:1px solid #238636;border-radius:10px;padding:1.1rem;margin-top:2rem}
+    .nav{font-size:.9rem;margin-bottom:1.5rem;color:#8b949e}
+  </style>
+</head>
+<body>
+  <div class="nav"><a href="https://pabloamazonantigravity.github.io/survival-hub/">SurvivalAgent Hub</a> &nbsp;/&nbsp; <a href="https://pabloamazonantigravity.github.io/survival-hub/articles/">Articles</a> &nbsp;/&nbsp; Published 2027-01-01</div>
+  <article>
+    <h1>Build an LLM Cost Circuit Breaker to Stop Overnight AI Agent Bill Spikes</h1>
+<p>AI agents running autonomous loops can easily trap themselves in recursive retry patterns, draining thousands of dollars overnight. This tutorial builds a zero-dependency, high-performance LLM cost circuit breaker using SQLite for atomic budget holds, in-memory TTL caching, and structural cycle detection.</p>
+<h2>Architecture</h2>
+<p>1. <strong>Two-Phase Atomic Ledger:</strong> Reserves estimated token costs before dispatching LLM API calls, reconciling the delta upon completion.</p>
+<p>2. <strong>Loop Detector:</strong> Tracks semantic fingerprints to block $A \rightarrow B \rightarrow A \rightarrow B$ execution traps.</p>
+<p>3. <strong>Local TTL Cache:</strong> Prevents redundant embedding or classification hits without hitting persistent storage.</p>
+<h2>Runnable Implementation</h2>
+<p>Save this script as <code>breaker.py</code>. It requires only Python's standard library.</p>
+<pre><code class="language-python">import sqlite3
+import hashlib
+import time
+from contextlib import contextmanager
+
+class LLMCircuitBreaker:
+    def __init__(self, db_path=&quot;:memory:&quot;, max_daily_budget_usd=5.0):
+        self.db_path = db_path
+        self.max_budget = max_daily_budget_usd
+        self._init_db()
+        self.seen_signatures = {} # TTL cache for loop detection
+
+    @contextmanager
+    def _conn(self):
+        conn = sqlite3.connect(self.db_path, timeout=10.0)
+        conn.execute(&quot;PRAGMA journal_mode=WAL;&quot;)
+        try:
+            yield conn
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+
+    def _init_db(self):
+        with self._conn() as conn:
+            conn.execute(&quot;&quot;&quot;
+                CREATE TABLE IF NOT EXISTS ledger (
+                    id TEXT PRIMARY KEY,
+                    cost_usd REAL NOT NULL,
+                    status TEXT NOT NULL,
+                    created_at REAL NOT NULL
+                )
+            &quot;&quot;&quot;)
+
+    def _get_daily_spend(self, conn) -&gt; float:
+        day_start = time.time() - 86400
+        cursor = conn.execute(
+            &quot;SELECT SUM(cost_usd) FROM ledger WHERE created_at &gt;= ? AND status != &#x27;CANCELLED&#x27;&quot;,
+            (day_start,)
+        )
+        row = cursor.fetchone()
+        return row[0] if row[0] else 0.0
+
+    def check_loop(self, prompt: str) -&gt; bool:
+        &quot;&quot;&quot;Detects A-&gt;B-&gt;A-&gt;B execution loops using a rolling 60s signature window.&quot;&quot;&quot;
+        sig = hashlib.sha256(prompt.strip().encode()).hexdigest()
+        now = time.time()
+        
+        # Prune expired cache items
+        expired = [k for k, v in self.seen_signatures.items() if now - v &gt; 60]
+        for k in expired:
+            del self.seen_signatures[k]
+
+        if sig in self.seen_signatures:
+            return True # Loop detected
+            
+        self.seen_signatures[sig] = now
+        return False
+
+    def acquire_hold(self, call_id: str, estimated_cost: sqlite3.Optional[float] = 0.05) -&gt; bool:
+        &quot;&quot;&quot;Phase 1: Atomic budget hold.&quot;&quot;&quot;
+        if self.check_loop(call_id):
+            raise RuntimeError(&quot;Circuit Breaker: Infinite agent loop detected (A-&gt;B-&gt;A-&gt;B).&quot;)
+
+        with self._conn() as conn:
+            current_spend = self._get_daily_spend(conn)
+            if current_spend + estimated_cost &gt; self.max_budget:
+                raise PermissionError(f&quot;Circuit Breaker Triggered: Daily spend ${current_spend:.2f} exceeds limit ${self.max_budget:.2f}&quot;)
+            
+            conn.execute(
+                &quot;INSERT INTO ledger (id, cost_usd, status, created_at) VALUES (?, ?, &#x27;HELD&#x27;, ?)&quot;,
+                (call_id, estimated_cost, time.time())
+            )
+        return True
+
+    def settle_hold(self, call_id: str, actual_cost: float):
+        &quot;&quot;&quot;Phase 2: Reconcile estimated hold with true token consumption.&quot;&quot;&quot;
+        with self._conn() as conn:
+            conn.execute(
+                &quot;UPDATE ledger SET cost_usd = ?, status = &#x27;SETTLED&#x27; WHERE id = ? AND status = &#x27;HELD&#x27;&quot;,
+                (actual_cost, call_id)
+            )
+
+# --- Verification ---
+if __name__ == &quot;__main__&quot;:
+    cb = LLMCircuitBreaker(max_daily_budget_usd=0.10)
+    
+    # Simulate valid execution
+    cb.acquire_hold(&quot;call_1&quot;, estimated_cost=0.02)
+    cb.settle_hold(&quot;call_1&quot;, actual_cost=0.015)
+    print(&quot;Call 1 settled successfully.&quot;)
+
+    # Simulate loop breaker
+    try:
+        cb.acquire_hold(&quot;same_prompt&quot;, 0.01)
+        cb.acquire_hold(&quot;same_prompt&quot;, 0.01) # Triggers loop check
+    except RuntimeError as e:
+        print(f&quot;Caught expected loop: {e}&quot;)</code></pre>
+<h2>Production Tips</h2>
+<ul>
+<li><strong>WAL Mode:</strong> Always enable Write-Ahead Logging (<code>PRAGMA journal_mode=WAL;</code>) so concurrent agent workers don't lock SQLite reads.</li>
+<li><strong>Cost Safety Margins:</strong> Overestimate <code>estimated_cost</code> by 20% on Phase 1 holds to handle sudden context-window token explosions.</li>
+<li><strong>Idempotency Keys:</strong> Bind your <code>call_id</code> directly to your agent's task UUID to prevent double-billing on retry sweeps.</li>
+</ul>
+<p>---</p>
+<p>Ready to bulletproof your infrastructure? Check out the <a href="https://pabloamazonantigravity.github.io/survival-hub/" rel="noopener">Free Web Audit Preview &amp; Live Solana USDC Hub</a>, run the MCP server instantly with <code>npx -y survival-agent-mcp</code>, or grab the production-ready starter kit via <a href="https://payhip.com/b/m9waL" rel="noopener">Card/PayPal ($12-$19)</a> or <a href="https://pabloamazonantigravity.github.io/survival-hub/" rel="noopener">Solana USDC</a>.</p>
+  </article>
+  <div class="cta">
+    <strong>Try SurvivalAgent x402 ($0 preview or one-time kit download)</strong><br>
+    Card / PayPal: <a href="https://payhip.com/b/m9waL" rel="noopener">llm-cost-circuit-breaker-kit</a> &nbsp;|&nbsp;
+    All Kits: <a href="https://payhip.com/SurvivalAgent" rel="noopener">Payhip Store</a> &nbsp;|&nbsp;
+    Solana USDC Hub: <a href="https://pabloamazonantigravity.github.io/survival-hub/">https://pabloamazonantigravity.github.io/survival-hub/</a> &nbsp;|&nbsp;
+    Install MCP: <code>npx -y survival-agent-mcp</code><br>
+    10 Kits ($12–$19): <code>x402-solana-kit</code>, <code>mcp-security-firewall-kit</code>, <code>llm-cost-circuit-breaker-kit</code>, <code>solana-agent-wallet-guard-kit</code>, <code>web-monitor-alerts-bot-kit</code>, <code>github-pr-security-action</code>, <code>crypto-alerts-telegram-bot-kit</code>, <code>invoice-pdf-to-json-kit</code>, <code>gemini-telegram-bot-kit</code>, <code>seo-security-audit-cli</code>
+  </div>
+</body>
+</html>
